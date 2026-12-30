@@ -1,0 +1,124 @@
+/* font: the real itc avant garde is used first if it is ever added (e.g. adobe fonts),
+   otherwise questrial, a free look-alike stored on this site (no google servers). */
+@font-face {
+  font-family: "Portfolio Sans";
+  src: url("../fonts/questrial.woff2") format("woff2");
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+:root {
+  --fg: #111; --muted: #767676; --bg: #fff;
+  --fs: 12px; --menu-w: 220px; --pad: 36px;
+  --vh: 100vh;
+}
+@supports (height: 100dvh) { :root { --vh: 100dvh; } }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+body {
+  position: fixed; inset: 0;
+  font-family: "ITC Avant Garde Gothic Pro", "itc-avant-garde-gothic-pro", "Avant Garde", "TeX Gyre Adventor", "Portfolio Sans", "Century Gothic", sans-serif;
+  font-weight: 400; font-size: var(--fs); line-height: 1.45; letter-spacing: .04em;
+  color: var(--fg); background: var(--bg);
+  -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+body.lowercase { text-transform: lowercase; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.muted { color: var(--muted); }
+
+/* menu: fixed on the left, same on phones */
+.menu {
+  position: fixed; top: 0; left: 0; bottom: 0; width: var(--menu-w);
+  padding: var(--pad) 8px var(--pad) var(--pad);
+  display: flex; flex-direction: column; z-index: 3;
+}
+.menu .name { display: block; margin-bottom: 56px; overflow-wrap: anywhere; }
+.menu .name span { display: block; }
+.menu .subtitle { color: var(--muted); }
+.menu ul { list-style: none; }
+.menu li a { display: flex; align-items: center; min-height: 26px; color: var(--muted); }
+.menu a[aria-current="page"], .menu a:hover { color: var(--fg); }
+.menu .legal { margin-top: auto; min-height: 44px; display: flex; align-items: flex-end; font-size: .85em; color: var(--muted); }
+
+/* content area: never scrolls */
+.main {
+  position: fixed; top: 0; right: 0; bottom: 0; left: var(--menu-w);
+  height: var(--vh); padding: var(--pad) var(--pad) var(--pad) 0; overflow: hidden;
+}
+.page { height: 100%; animation: in .5s ease; }
+@keyframes in { from { opacity: 0; } to { opacity: 1; } }
+
+/* fade slideshow (top / extra / clients preview) */
+.show { height: 100%; display: flex; flex-direction: column; }
+.stage { position: relative; flex: 1 1 auto; min-height: 0; }
+.stage img, .stage video {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: contain; object-position: left center;
+  opacity: 0; transition: opacity var(--fade, 1.4s) ease-in-out;
+}
+.stage .on { opacity: 1; }
+.caption { flex: 0 0 auto; display: flex; justify-content: space-between; gap: 1em; padding-top: .9em; color: var(--muted); font-size: .9em; }
+.caption span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* video: one at a time, switched with < > */
+.vbox {
+  position: relative; background: #000; overflow: hidden;
+  width: min(100%, calc((var(--vh) - 2 * var(--pad) - 60px) * 16 / 9));
+  aspect-ratio: 16 / 9;
+}
+.vbox .stage { position: absolute; inset: 0; }
+.vbox .stage img, .vbox .stage video { object-fit: contain; object-position: center; }
+.vbox .sound {
+  position: absolute; right: 12px; bottom: 10px; z-index: 2; min-height: 44px; padding: 0 4px;
+  color: #fff; font-size: .9em; text-shadow: 0 0 6px rgba(0,0,0,.6);
+}
+.vbox .sound[hidden] { display: none; }
+.vbox iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; z-index: 3; }
+.consent {
+  position: absolute; inset: 0; z-index: 4; display: flex; flex-direction: column; gap: 1em;
+  align-items: center; justify-content: center; text-align: center; padding: 1.2em;
+  background: rgba(0,0,0,.8); color: #fff;
+}
+.consent .row { display: flex; gap: 1.2em; }
+.consent button { color: #fff; min-height: 44px; padding: .4em 1.4em; }
+.consent .yes { border: 1px solid #fff; }
+.vnav { display: flex; align-items: center; justify-content: space-between; gap: .8em; padding-top: 6px; }
+.vnav button { font-size: 1.3em; line-height: 1; min-width: 44px; min-height: 44px; }
+.vnav button:last-child { text-align: right; }
+.vnav button:first-child { text-align: left; }
+.vnav .info { flex: 1 1 auto; min-width: 0; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* clients / contact: text + picture */
+.split { height: 100%; display: flex; gap: var(--pad); }
+.split .text { flex: 0 0 38%; }
+.split .stage { min-width: 0; }
+.split .stage img { object-position: right top; }
+.clients li { list-style: none; display: flex; gap: .8em; align-items: center; min-height: 24px; }
+.clients a { color: var(--muted); }
+.clients a.on, .clients a:hover, .clients a:focus-visible { color: var(--fg); }
+.clients .kind { color: var(--muted); font-size: .85em; }
+.contact .item + .item { margin-top: 1.2em; }
+.contact .label { display: block; color: var(--muted); }
+
+/* imprint: the only box that may scroll, because the text is long */
+.legal-text { height: 100%; max-width: 38em; overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; white-space: pre-line; }
+
+/* phones: menu stays on the left, just narrower */
+@media (max-width: 699px) {
+  :root { --fs: 11px; --menu-w: 92px; --pad: 16px; }
+  .main { padding-right: var(--pad); padding-left: 4px; }
+  .menu .name { margin-bottom: 28px; }
+  .menu li a { min-height: 34px; }
+  .stage img { object-position: left top; }
+  .vbox { width: 100%; aspect-ratio: 4 / 5; max-height: calc(var(--vh) - 2 * var(--pad) - 60px); }
+  .vbox .stage img, .vbox .stage video { object-fit: cover; } /* big on the page; the whole frame shows full screen */
+  .split { flex-direction: column; }
+  .split .text { flex: 0 0 auto; order: 2; }
+  .split .stage { order: 1; }
+  .split .stage img { object-position: left top; }
+  .clients li { min-height: 30px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page { animation: none; }
+  .stage img, .stage video { transition: none; }
+}
