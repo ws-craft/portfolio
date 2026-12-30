@@ -1,0 +1,20 @@
+{
+  "image": "/images/uploads/contact.jpg",
+  "lines": [
+    {
+      "label": "email",
+      "text": "hello@example.com",
+      "url": "mailto:hello@example.com"
+    },
+    {
+      "label": "instagram",
+      "text": "@yourname",
+      "url": "https://www.instagram.com/"
+    },
+    {
+      "label": "based in",
+      "text": "berlin — working worldwide",
+      "url": ""
+    }
+  ]
+}

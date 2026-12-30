@@ -1,0 +1,16 @@
+{
+  "site_title": "name surname",
+  "subtitle": "hair artist",
+  "description": "hair artist for campaigns, editorials and lookbooks. based in berlin, working worldwide.",
+  "lowercase": true,
+  "interval": 4,
+  "fade": 1.4,
+  "menu": {
+    "top": "top",
+    "video": "video",
+    "clients": "clients",
+    "contact": "contact",
+    "extra": "extra",
+    "imprint": "imprint / privacy"
+  }
+}

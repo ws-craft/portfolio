@@ -1,0 +1,9 @@
+{
+  "images": [
+    { "image": "/images/uploads/top-1.jpg", "caption": "client a — campaign 2026" },
+    { "image": "/images/uploads/top-2.jpg", "caption": "client b magazine — editorial" },
+    { "image": "/images/uploads/top-3.jpg", "caption": "client c — lookbook ss27" },
+    { "image": "/images/uploads/top-4.jpg", "caption": "client d — campaign" },
+    { "image": "/images/uploads/top-5.jpg", "caption": "client e magazine — cover story" }
+  ]
+}
