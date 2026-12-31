@@ -68,7 +68,8 @@
     ".menu .g2{top:58%}" +
     ".menu .copy{position:absolute;left:var(--ml,14px);bottom:14px;margin:0;white-space:nowrap;text-align:left}" +
     ".menu .legal{display:none;position:fixed;right:14px;bottom:14px;margin:0;min-height:0;font-size:inherit;white-space:nowrap}" +
-    ".page-top .menu .legal{display:block}" +
+    ".page-top .menu .legal,.page-imprint .menu .legal{display:block}" +
+    ".page-imprint .main{right:14px;padding:var(--pad) 0 calc(14px + 2.9em) 0}" +
     ".page-top .main{left:0;padding:var(--pad)}" +
     ".page-top .stage img,.page-top .stage video{object-position:center center}" +
     ".page-extra .main{left:0;padding:var(--pad)}" +
@@ -410,6 +411,9 @@
     }
     /* imprint text: left / centre / right, top / middle / bottom */
     var im = t.imprint || {};
+    /* default: right aligned, bottom right, one empty line above imprint / privacy */
+    if (!im.align) im = Object.assign({}, im, { align: "right" });
+    if (!im.position) im = Object.assign({}, im, { position: "bottom" });
     var H = { left: ["left", "0 auto 0 0"], center: ["center", "0 auto"], right: ["right", "0 0 0 auto"] };
     if (H[im.align]) css += ".legal-inner{text-align:" + H[im.align][0] + ";margin-left:" + (im.align === "left" ? "0" : "auto") + ";margin-right:" + (im.align === "right" ? "0" : "auto") + "}";
     if (im.position === "middle") css += ".legal-inner{margin-top:auto;margin-bottom:auto}";
