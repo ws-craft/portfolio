@@ -97,7 +97,120 @@
       "url": ""
     }
   ],
-  "artist": [],
+  "artist": [
+    {
+      "name": "Alexandra Gordienko",
+      "url": ""
+    },
+    {
+      "name": "Ben Parks",
+      "url": ""
+    },
+    {
+      "name": "Brendan Freeman",
+      "url": ""
+    },
+    {
+      "name": "Bruna Kazinoti",
+      "url": ""
+    },
+    {
+      "name": "Camille Summers-Valli",
+      "url": ""
+    },
+    {
+      "name": "Casper Kofi",
+      "url": ""
+    },
+    {
+      "name": "Dan Beleiu",
+      "url": ""
+    },
+    {
+      "name": "Dan Martensen",
+      "url": ""
+    },
+    {
+      "name": "Davit Giorgadze",
+      "url": ""
+    },
+    {
+      "name": "Ellen Rogers",
+      "url": ""
+    },
+    {
+      "name": "Eloise Parry",
+      "url": ""
+    },
+    {
+      "name": "Jonas Lindstroem",
+      "url": ""
+    },
+    {
+      "name": "Jorge Perez Ortiz",
+      "url": ""
+    },
+    {
+      "name": "Luca Campri",
+      "url": ""
+    },
+    {
+      "name": "Luis Alberto Rodriguez",
+      "url": ""
+    },
+    {
+      "name": "Marc Hibbert",
+      "url": ""
+    },
+    {
+      "name": "Marcin Kempski",
+      "url": ""
+    },
+    {
+      "name": "Misha Taylor",
+      "url": ""
+    },
+    {
+      "name": "Nicolas Ruivo",
+      "url": ""
+    },
+    {
+      "name": "Olya Oleinic",
+      "url": ""
+    },
+    {
+      "name": "Pepe Lobez",
+      "url": ""
+    },
+    {
+      "name": "Phil Engelhardt",
+      "url": ""
+    },
+    {
+      "name": "Quentin De Briey",
+      "url": ""
+    },
+    {
+      "name": "Robbie Lawrence",
+      "url": ""
+    },
+    {
+      "name": "Robin Galiegue",
+      "url": ""
+    },
+    {
+      "name": "Sonia Szostak",
+      "url": ""
+    },
+    {
+      "name": "Stefan Dotter",
+      "url": ""
+    },
+    {
+      "name": "Tom Craig",
+      "url": ""
+    }
+  ],
   "media": "/images/uploads/11_02_2500_SRGB_WIDE_CROP.jpeg",
   "media_size": null,
   "clients": [
