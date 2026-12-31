@@ -103,8 +103,10 @@ collections:
           - { name: lowercase, label: 文字を全て小文字にする, widget: boolean, default: true }
           - { name: interval, label: top の写真が切り替わる間隔（秒）, widget: number, value_type: float, min: 2, max: 10 }
           - { name: fade, label: top のフェードの長さ（秒）, widget: number, value_type: float, min: 0.3, max: 3 }
+          - { name: top_random, label: top の写真をランダムな順番で出す（オフなら上から順番）, widget: boolean, default: false, required: false }
           - { name: extra_interval, label: extra の写真が切り替わる間隔（秒。空なら top と同じ）, widget: number, value_type: float, min: 1, max: 30, required: false }
           - { name: extra_fade, label: extra のフェードの長さ（秒。空なら top と同じ）, widget: number, value_type: float, min: 0.1, max: 10, required: false }
+          - { name: extra_random, label: extra の写真をランダムな順番で出す（オフなら上から順番）, widget: boolean, default: false, required: false }
           - { name: extra_size, label: extra の写真の幅（画面の横幅の %。空なら 50）, widget: number, value_type: float, min: 10, max: 100, required: false }
           - name: type
             label: 文字の見た目（フォント・大きさ・位置）
@@ -112,6 +114,7 @@ collections:
             required: false
             fields:
               - { name: font, label: サイト全体のフォント, widget: select, required: false, options: [{ label: avant garde 風（今の文字）, value: avant }, { label: helvetica, value: helvetica }, { label: futura, value: futura }, { label: times, value: times }, { label: georgia, value: georgia }, { label: courier, value: courier }, { label: 自分のフォント（入れたファイル）, value: custom }] }
+              - { name: color, label: 全部の文字の色（空なら黒）, widget: color, required: false }
               - { name: custom_font, label: 自分のフォントのファイル（woff2・woff・otf・ttf）, widget: file, required: false, media_folder: /fonts, public_folder: /fonts }
               - { name: menu_left, label: メニューの左の余白（px。空なら 14）, widget: number, value_type: float, min: 0, max: 200, required: false }
               - { name: size, label: サイト全体の文字の大きさ（px。今は 12）, widget: number, value_type: float, min: 6, max: 60, required: false }
@@ -145,6 +148,7 @@ collections:
                 widget: object
                 required: false
                 fields:
+                  - { name: line, label: 行と行の上下の間隔（文字の高さの何倍か。例 1.5。空なら今のまま）, widget: number, value_type: float, min: 0.6, max: 4, required: false }
                   - { name: font, label: フォント（空なら全体と同じ）, widget: select, required: false, options: [{ label: avant garde 風（今の文字）, value: avant }, { label: helvetica, value: helvetica }, { label: futura, value: futura }, { label: times, value: times }, { label: georgia, value: georgia }, { label: courier, value: courier }, { label: 自分のフォント（入れたファイル）, value: custom }] }
                   - { name: size, label: 大きさ（px。空なら今のまま）, widget: number, value_type: float, min: 6, max: 60, required: false }
                   - { name: spacing, label: 文字の間隔（px。空なら全体と同じ）, widget: number, value_type: float, min: -2, max: 20, required: false }
@@ -161,6 +165,7 @@ collections:
                 widget: object
                 required: false
                 fields:
+                  - { name: line, label: 行と行の上下の間隔（文字の高さの何倍か。例 1.5。空なら今のまま）, widget: number, value_type: float, min: 0.6, max: 4, required: false }
                   - { name: font, label: フォント（空なら全体と同じ）, widget: select, required: false, options: [{ label: avant garde 風（今の文字）, value: avant }, { label: helvetica, value: helvetica }, { label: futura, value: futura }, { label: times, value: times }, { label: georgia, value: georgia }, { label: courier, value: courier }, { label: 自分のフォント（入れたファイル）, value: custom }] }
                   - { name: size, label: 大きさ（px。空なら今のまま）, widget: number, value_type: float, min: 6, max: 60, required: false }
                   - { name: spacing, label: 文字の間隔（px。空なら全体と同じ）, widget: number, value_type: float, min: -2, max: 20, required: false }
