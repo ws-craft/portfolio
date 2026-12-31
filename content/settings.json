@@ -12,7 +12,11 @@
     "caption": null,
     "clients": null,
     "contact": null,
-    "imprint": null
+    "imprint": {
+      "font": "",
+      "size": null,
+      "spacing": null
+    }
   },
   "menu": {
     "video": "motion",
