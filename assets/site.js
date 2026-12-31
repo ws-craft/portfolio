@@ -64,6 +64,14 @@
     ".menu .legal{position:absolute;left:var(--pad);bottom:14px;margin:0;min-height:0;display:block;font-size:inherit;white-space:nowrap}" +
     ".page-top .main{left:0;padding:var(--pad)}" +
     ".page-top .stage img,.page-top .stage video{object-position:center center}" +
+    ".page-extra .main{left:0;padding:var(--pad)}" +
+    ".page-extra .show{align-items:center;justify-content:center}" +
+    ".page-extra .stage{flex:0 0 auto;width:var(--xw,50%);aspect-ratio:3/2;max-height:100%}" +
+    ".page-extra .stage img,.page-extra .stage video{object-position:center center}" +
+    "@media (max-width:699px){.page-extra .stage{width:min(92%,calc(var(--xw,50%) * 1.6))}}" +
+    ".page-contact .main{left:0}" +
+    ".fullbg{position:fixed;inset:0;z-index:0;pointer-events:none}" +
+    ".fullbg img,.fullbg video{width:100%;height:100%;object-fit:cover;display:block}" +
     ".clients-list{height:100%;display:flex;align-items:center;justify-content:flex-end;text-align:right}" +
     ".clients-list ul{list-style:none}" +
     ".clients-list .sec+.sec{margin-top:1.6em}" +
@@ -191,11 +199,10 @@
       var hint = el("button", "sound", "tap for sound");
       box.appendChild(hint);
       var nav = el("div", "vnav");
-      var prev = el("button", "", "<"), next = el("button", "", ">"), info = el("div", "info");
+      /* only < and > under the film: no title, no number */
+      var prev = el("button", "", "<"), next = el("button", "", ">");
       prev.setAttribute("aria-label", "previous film"); next.setAttribute("aria-label", "next film");
-      var t = el("a", "title"), n = el("span", "muted");
-      info.appendChild(t); info.appendChild(document.createTextNode(" ")); info.appendChild(n);
-      nav.appendChild(prev); nav.appendChild(info); nav.appendChild(next);
+      nav.appendChild(prev); nav.appendChild(next);
       wrap.appendChild(box); wrap.appendChild(nav);
       var i = 0;
       function reset() { box.querySelectorAll("iframe,.consent").forEach(function (x) { x.remove(); }); }
@@ -214,7 +221,6 @@
         var cur = nodes[i];
         hint.hidden = !(cur.tagName === "VIDEO" || embedUrl(vids[i].url));
         hint.textContent = cur.tagName === "VIDEO" ? "tap for sound" : "play";
-        t.textContent = vids[i].title || ""; link(t, vids[i].link); n.textContent = pad2(i + 1) + " / " + pad2(vids.length);
       }
       function openFilm() {
         var cur = nodes[i];
@@ -296,7 +302,10 @@
   function contact() {
     return load("contact").then(function (d) {
       contactInfo(d);
-      return el("div", "contact-empty");
+      var box = el("div", "contact-empty");
+      /* optional motion graphic over the whole screen, no margins, behind the text */
+      if (d.motion) { var bg = el("div", "fullbg"); bg.appendChild(media(d.motion, "")); box.appendChild(bg); }
+      return box;
     });
   }
 
@@ -339,7 +348,6 @@
   var PARTS = {
     name: ".menu .name",
     menu: ".menu ul, .menu .legal",
-    caption: ".vnav .info",
     clients: ".clients-list",
     contact: ".menu .ig, .menu .mail",
     imprint: ".legal-text"
@@ -360,10 +368,6 @@
       if (size) { rule += "font-size:" + size + "px;"; phone += sel + "{font-size:" + Math.round(size * 0.9 * 10) / 10 + "px}"; }
       if (rule) css += sel + "{" + rule + "}";
     });
-    var c = t.caption || {};
-    if (c.align === "center") css += ".vnav .info{text-align:center}";
-    if (c.align === "right") css += ".vnav .info{text-align:right}";
-    if (c.align === "left") css += ".vnav .info{text-align:left}";
     if (phone) css += "@media (max-width:699px){" + phone + "}";
     var tag = document.getElementById("type-look");
     if (!tag) { tag = document.createElement("style"); tag.id = "type-look"; document.head.appendChild(tag); }
@@ -375,7 +379,12 @@
       applyType(s.type);
       document.body.classList.toggle("lowercase", s.lowercase !== false);
       if (s.fade) document.documentElement.style.setProperty("--fade", s.fade + "s");
-      if (s.site_title) document.querySelectorAll(".site-title, .copy-name").forEach(function (x) { x.textContent = s.site_title; });
+      var xw = Number(s.extra_size);
+      if (xw >= 10 && xw <= 100) document.documentElement.style.setProperty("--xw", xw + "%");
+      else document.documentElement.style.removeProperty("--xw");
+      if (s.site_title) document.querySelectorAll(".site-title").forEach(function (x) { x.textContent = s.site_title; });
+      var cn = String(s.copyright || s.site_title || "").trim();
+      if (cn) document.querySelectorAll(".copy-name").forEach(function (x) { x.textContent = cn; });
       var lab = document.querySelector(".legal-label");
       if (lab && s.menu && s.menu.imprint) lab.textContent = s.menu.imprint;
       if (s.menu) document.querySelectorAll(".menu ul [data-page]").forEach(function (a) {
