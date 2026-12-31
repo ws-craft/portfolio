@@ -2,7 +2,7 @@
   "site_title": "wataru suzuki hair",
   "copyright": "wataru suzuki hair 2027",
   "description": "hair artist working worldwide",
-  "lowercase": true,
+  "lowercase": false,
   "interval": 4,
   "fade": 1.4,
   "extra_size": null,
