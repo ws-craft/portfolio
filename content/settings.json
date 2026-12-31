@@ -5,11 +5,14 @@
   "lowercase": false,
   "interval": 4,
   "fade": 1.4,
+  "top_random": true,
   "extra_interval": null,
   "extra_fade": null,
+  "extra_random": true,
   "extra_size": null,
   "type": {
     "font": "avant",
+    "color": "",
     "custom_font": "",
     "menu_left": null,
     "size": 14,
@@ -18,12 +21,14 @@
     "menu": null,
     "menu3": null,
     "clients": {
+      "line": null,
       "font": "",
       "size": 9,
       "spacing": 0
     },
     "contact": null,
     "imprint": {
+      "line": null,
       "font": "",
       "size": 12,
       "spacing": null,
