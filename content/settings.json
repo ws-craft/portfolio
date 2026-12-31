@@ -5,19 +5,30 @@
   "lowercase": false,
   "interval": 4,
   "fade": 1.4,
+  "extra_interval": null,
+  "extra_fade": null,
   "extra_size": null,
   "type": {
     "font": "avant",
+    "custom_font": "",
+    "menu_left": null,
     "size": 14,
     "spacing": -0.45,
     "name": null,
     "menu": null,
-    "clients": null,
+    "menu3": null,
+    "clients": {
+      "font": "",
+      "size": 6,
+      "spacing": -2
+    },
     "contact": null,
     "imprint": {
       "font": "",
       "size": null,
-      "spacing": null
+      "spacing": null,
+      "align": "",
+      "position": ""
     },
     "caption": null
   },
