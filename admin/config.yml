@@ -37,7 +37,7 @@ collections:
             widget: list
             fields:
               - { name: title, label: 自分用の名前（サイトには出ません）, widget: string }
-              - { name: file, label: 動画ファイル（本編の mp4）, widget: file, required: false }
+              - { name: file, label: 動画ファイル（mp4・mov）, widget: file, required: false }
               - { name: poster, label: 読み込み中に出す写真（なくても可）, widget: image, required: false }
               - { name: url, label: 動画ファイルがない時だけ使う YouTube / Vimeo のリンク, widget: string, required: false }
           - { name: consent_text, label: YouTube / Vimeo を使う時の説明, widget: text, required: false }
@@ -61,6 +61,8 @@ collections:
             fields:
               - { name: name, label: 名前, widget: string }
               - { name: url, label: リンク先（なくても可）, widget: string, required: false }
+          - { name: media, label: 画面の真ん中に出す写真・動き・動画（jpg・png・gif・webp・mp4・mov。なくても可）, widget: file, required: false }
+          - { name: media_size, label: 真ん中に出すものの幅（画面の横幅の %。空なら 40）, widget: number, value_type: float, min: 10, max: 100, required: false }
 
       - name: contact
         label: contact（連絡先）
@@ -99,15 +101,19 @@ collections:
           - { name: copyright, label: 左下の © の後の文字（空なら名前と同じ）, widget: string, required: false }
           - { name: description, label: 検索結果に出る説明, widget: string }
           - { name: lowercase, label: 文字を全て小文字にする, widget: boolean, default: true }
-          - { name: interval, label: 写真が切り替わる間隔（秒）, widget: number, value_type: float, min: 2, max: 10 }
-          - { name: fade, label: フェードの長さ（秒）, widget: number, value_type: float, min: 0.3, max: 3 }
+          - { name: interval, label: top の写真が切り替わる間隔（秒）, widget: number, value_type: float, min: 2, max: 10 }
+          - { name: fade, label: top のフェードの長さ（秒）, widget: number, value_type: float, min: 0.3, max: 3 }
+          - { name: extra_interval, label: extra の写真が切り替わる間隔（秒。空なら top と同じ）, widget: number, value_type: float, min: 1, max: 30, required: false }
+          - { name: extra_fade, label: extra のフェードの長さ（秒。空なら top と同じ）, widget: number, value_type: float, min: 0.1, max: 10, required: false }
           - { name: extra_size, label: extra の写真の幅（画面の横幅の %。空なら 50）, widget: number, value_type: float, min: 10, max: 100, required: false }
           - name: type
             label: 文字の見た目（フォント・大きさ・位置）
             widget: object
             required: false
             fields:
-              - { name: font, label: サイト全体のフォント, widget: select, required: false, options: [{ label: avant garde 風（今の文字）, value: avant }, { label: helvetica, value: helvetica }, { label: futura, value: futura }, { label: times, value: times }, { label: georgia, value: georgia }, { label: courier, value: courier }] }
+              - { name: font, label: サイト全体のフォント, widget: select, required: false, options: [{ label: avant garde 風（今の文字）, value: avant }, { label: helvetica, value: helvetica }, { label: futura, value: futura }, { label: times, value: times }, { label: georgia, value: georgia }, { label: courier, value: courier }, { label: 自分のフォント（入れたファイル）, value: custom }] }
+              - { name: custom_font, label: 自分のフォントのファイル（woff2・woff・otf・ttf）, widget: file, required: false, media_folder: /fonts, public_folder: /fonts }
+              - { name: menu_left, label: メニューの左の余白（px。空なら 14）, widget: number, value_type: float, min: 0, max: 200, required: false }
               - { name: size, label: サイト全体の文字の大きさ（px。今は 12）, widget: number, value_type: float, min: 6, max: 60, required: false }
               - { name: spacing, label: サイト全体の文字の間隔（px。例 0.5）, widget: number, value_type: float, min: -2, max: 20, required: false }
               - name: name
@@ -115,7 +121,7 @@ collections:
                 widget: object
                 required: false
                 fields:
-                  - { name: font, label: フォント（空なら全体と同じ）, widget: select, required: false, options: [{ label: avant garde 風（今の文字）, value: avant }, { label: helvetica, value: helvetica }, { label: futura, value: futura }, { label: times, value: times }, { label: georgia, value: georgia }, { label: courier, value: courier }] }
+                  - { name: font, label: フォント（空なら全体と同じ）, widget: select, required: false, options: [{ label: avant garde 風（今の文字）, value: avant }, { label: helvetica, value: helvetica }, { label: futura, value: futura }, { label: times, value: times }, { label: georgia, value: georgia }, { label: courier, value: courier }, { label: 自分のフォント（入れたファイル）, value: custom }] }
                   - { name: size, label: 大きさ（px。空なら今のまま）, widget: number, value_type: float, min: 6, max: 60, required: false }
                   - { name: spacing, label: 文字の間隔（px。空なら全体と同じ）, widget: number, value_type: float, min: -2, max: 20, required: false }
               - name: menu
@@ -123,15 +129,23 @@ collections:
                 widget: object
                 required: false
                 fields:
-                  - { name: font, label: フォント（空なら全体と同じ）, widget: select, required: false, options: [{ label: avant garde 風（今の文字）, value: avant }, { label: helvetica, value: helvetica }, { label: futura, value: futura }, { label: times, value: times }, { label: georgia, value: georgia }, { label: courier, value: courier }] }
+                  - { name: font, label: フォント（空なら全体と同じ）, widget: select, required: false, options: [{ label: avant garde 風（今の文字）, value: avant }, { label: helvetica, value: helvetica }, { label: futura, value: futura }, { label: times, value: times }, { label: georgia, value: georgia }, { label: courier, value: courier }, { label: 自分のフォント（入れたファイル）, value: custom }] }
                   - { name: size, label: 大きさ（px。空なら今のまま）, widget: number, value_type: float, min: 6, max: 60, required: false }
                   - { name: spacing, label: 文字の間隔（px。空なら全体と同じ）, widget: number, value_type: float, min: -2, max: 20, required: false }
+              - name: menu3
+                label: clients・video・contact の文字（空なら、メニューより 0.2 狭い間隔）
+                widget: object
+                required: false
+                fields:
+                  - { name: font, label: フォント（空なら全体と同じ）, widget: select, required: false, options: [{ label: avant garde 風（今の文字）, value: avant }, { label: helvetica, value: helvetica }, { label: futura, value: futura }, { label: times, value: times }, { label: georgia, value: georgia }, { label: courier, value: courier }, { label: 自分のフォント（入れたファイル）, value: custom }] }
+                  - { name: size, label: 大きさ（px。空なら今のまま）, widget: number, value_type: float, min: 6, max: 60, required: false }
+                  - { name: spacing, label: 文字の間隔（px。空ならメニューより 0.2 狭い）, widget: number, value_type: float, min: -2, max: 20, required: false }
               - name: clients
                 label: clients の文字
                 widget: object
                 required: false
                 fields:
-                  - { name: font, label: フォント（空なら全体と同じ）, widget: select, required: false, options: [{ label: avant garde 風（今の文字）, value: avant }, { label: helvetica, value: helvetica }, { label: futura, value: futura }, { label: times, value: times }, { label: georgia, value: georgia }, { label: courier, value: courier }] }
+                  - { name: font, label: フォント（空なら全体と同じ）, widget: select, required: false, options: [{ label: avant garde 風（今の文字）, value: avant }, { label: helvetica, value: helvetica }, { label: futura, value: futura }, { label: times, value: times }, { label: georgia, value: georgia }, { label: courier, value: courier }, { label: 自分のフォント（入れたファイル）, value: custom }] }
                   - { name: size, label: 大きさ（px。空なら今のまま）, widget: number, value_type: float, min: 6, max: 60, required: false }
                   - { name: spacing, label: 文字の間隔（px。空なら全体と同じ）, widget: number, value_type: float, min: -2, max: 20, required: false }
               - name: contact
@@ -139,7 +153,7 @@ collections:
                 widget: object
                 required: false
                 fields:
-                  - { name: font, label: フォント（空なら全体と同じ）, widget: select, required: false, options: [{ label: avant garde 風（今の文字）, value: avant }, { label: helvetica, value: helvetica }, { label: futura, value: futura }, { label: times, value: times }, { label: georgia, value: georgia }, { label: courier, value: courier }] }
+                  - { name: font, label: フォント（空なら全体と同じ）, widget: select, required: false, options: [{ label: avant garde 風（今の文字）, value: avant }, { label: helvetica, value: helvetica }, { label: futura, value: futura }, { label: times, value: times }, { label: georgia, value: georgia }, { label: courier, value: courier }, { label: 自分のフォント（入れたファイル）, value: custom }] }
                   - { name: size, label: 大きさ（px。空なら今のまま）, widget: number, value_type: float, min: 6, max: 60, required: false }
                   - { name: spacing, label: 文字の間隔（px。空なら全体と同じ）, widget: number, value_type: float, min: -2, max: 20, required: false }
               - name: imprint
@@ -147,9 +161,11 @@ collections:
                 widget: object
                 required: false
                 fields:
-                  - { name: font, label: フォント（空なら全体と同じ）, widget: select, required: false, options: [{ label: avant garde 風（今の文字）, value: avant }, { label: helvetica, value: helvetica }, { label: futura, value: futura }, { label: times, value: times }, { label: georgia, value: georgia }, { label: courier, value: courier }] }
+                  - { name: font, label: フォント（空なら全体と同じ）, widget: select, required: false, options: [{ label: avant garde 風（今の文字）, value: avant }, { label: helvetica, value: helvetica }, { label: futura, value: futura }, { label: times, value: times }, { label: georgia, value: georgia }, { label: courier, value: courier }, { label: 自分のフォント（入れたファイル）, value: custom }] }
                   - { name: size, label: 大きさ（px。空なら今のまま）, widget: number, value_type: float, min: 6, max: 60, required: false }
                   - { name: spacing, label: 文字の間隔（px。空なら全体と同じ）, widget: number, value_type: float, min: -2, max: 20, required: false }
+                  - { name: align, label: 横の位置, widget: select, required: false, options: [{ label: 左, value: left }, { label: 真ん中, value: center }, { label: 右, value: right }] }
+                  - { name: position, label: 縦の位置, widget: select, required: false, options: [{ label: 上, value: top }, { label: 真ん中, value: middle }, { label: 下, value: bottom }] }
           - name: menu
             label: メニューの文字
             widget: object
