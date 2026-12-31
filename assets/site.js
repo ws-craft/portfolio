@@ -22,6 +22,14 @@
     if (text != null) e.textContent = text;
     return e;
   }
+  /* turn an element into a link when a url is given (new tab for other sites) */
+  function link(a, url) {
+    url = (url || "").trim();
+    if (url) {
+      a.href = url;
+      if (/^https?:/i.test(url)) { a.target = "_blank"; a.rel = "noopener"; } else { a.removeAttribute("target"); a.removeAttribute("rel"); }
+    } else { a.removeAttribute("href"); a.removeAttribute("target"); a.removeAttribute("rel"); }
+  }
   function pad2(n) { return (n < 10 ? "0" : "") + n; }
   function isVideoFile(src) { return /\.(mp4|webm|mov|m4v)(\?|$)/i.test(src || ""); }
   function media(src, alt) {
@@ -70,13 +78,14 @@
       var wrap = el("div", "show");
       if (!imgs.length) return wrap;
       var st = stage(imgs.map(function (x) { return x.image; }), "photo");
-      var cap = el("div", "caption"), c1 = el("span"), c2 = el("span");
+      var cap = el("div", "caption"), c1 = el("a", "cap"), c2 = el("span", "count");
       cap.appendChild(c1); cap.appendChild(c2);
       wrap.appendChild(st.box); wrap.appendChild(cap);
       var i = 0;
       function go(k) {
         i = (k + imgs.length) % imgs.length; st.show(i);
         c1.textContent = imgs[i].caption || ""; c2.textContent = pad2(i + 1) + " / " + pad2(imgs.length);
+        link(c1, imgs[i].link);
       }
       go(0);
       if (imgs.length > 1) every(Number(settings.interval) || 4, function () { go(i + 1); });
@@ -122,7 +131,7 @@
       var nav = el("div", "vnav");
       var prev = el("button", "", "<"), next = el("button", "", ">"), info = el("div", "info");
       prev.setAttribute("aria-label", "previous film"); next.setAttribute("aria-label", "next film");
-      var t = el("span"), n = el("span", "muted");
+      var t = el("a", "title"), n = el("span", "muted");
       info.appendChild(t); info.appendChild(document.createTextNode(" ")); info.appendChild(n);
       nav.appendChild(prev); nav.appendChild(info); nav.appendChild(next);
       wrap.appendChild(box); wrap.appendChild(nav);
@@ -143,7 +152,7 @@
         var cur = nodes[i];
         hint.hidden = !(cur.tagName === "VIDEO" || embedUrl(vids[i].url));
         hint.textContent = cur.tagName === "VIDEO" ? "tap for sound" : "play";
-        t.textContent = vids[i].title || ""; n.textContent = pad2(i + 1) + " / " + pad2(vids.length);
+        t.textContent = vids[i].title || ""; link(t, vids[i].link); n.textContent = pad2(i + 1) + " / " + pad2(vids.length);
       }
       function openFilm() {
         var cur = nodes[i];
@@ -259,7 +268,55 @@
     }).catch(function () { main.replaceChildren(el("p", "muted", "this page could not be loaded.")); });
   }
 
+  /* ---------- text look (font, size, position) from settings.type ---------- */
+  var FONTS = {
+    avant: '"ITC Avant Garde Gothic Pro", "itc-avant-garde-gothic-pro", "Avant Garde", "TeX Gyre Adventor", "Portfolio Sans", "Century Gothic", sans-serif',
+    helvetica: '"Helvetica Neue", Helvetica, Arial, sans-serif',
+    futura: 'Futura, "Century Gothic", "Portfolio Sans", sans-serif',
+    times: '"Times New Roman", Times, serif',
+    georgia: 'Georgia, "Times New Roman", serif',
+    courier: '"Courier New", Courier, monospace'
+  };
+  var PARTS = {
+    name: ".menu .name",
+    menu: ".menu ul, .menu .legal",
+    caption: ".caption, .vnav .info",
+    clients: ".clients .text",
+    contact: ".contact .text",
+    imprint: ".legal-text"
+  };
+  var FLEX = { top: "flex-start", middle: "center", bottom: "flex-end" };
+  function px(v) { var n = Number(v); return n > 0 && n < 200 ? n : 0; }
+  function applyType(t) {
+    if (!t || typeof t !== "object") t = {};
+    var css = ".caption .cap{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.caption a[href]:hover,.vnav a[href]:hover{color:var(--fg)}", phone = "";
+    if (FONTS[t.font]) css += "body{font-family:" + FONTS[t.font] + "}";
+    Object.keys(PARTS).forEach(function (k) {
+      var p = t[k] || {}, sel = PARTS[k], rule = "";
+      if (FONTS[p.font]) rule += "font-family:" + FONTS[p.font] + ";";
+      var size = px(p.size);
+      if (size) { rule += "font-size:" + size + "px;"; phone += sel + "{font-size:" + Math.round(size * 0.9 * 10) / 10 + "px}"; }
+      if (rule) css += sel + "{" + rule + "}";
+    });
+    var m = t.menu || {};
+    if (m.position === "middle") css += ".menu ul{margin-top:auto;margin-bottom:auto}.menu .legal{margin-top:0}";
+    if (m.position === "bottom") css += ".menu ul{margin-top:auto}.menu .legal{margin-top:24px}";
+    var c = t.caption || {};
+    if (c.align === "center") css += ".caption{justify-content:center}.vnav .info{text-align:center}";
+    if (c.align === "right") css += ".caption{flex-direction:row-reverse}.vnav .info{text-align:right}";
+    if (c.align === "left") css += ".vnav .info{text-align:left}";
+    ["clients", "contact"].forEach(function (k) {
+      var pos = (t[k] || {}).position;
+      if (FLEX[pos]) css += "." + k + " .text{display:flex;flex-direction:column;justify-content:" + FLEX[pos] + "}";
+    });
+    if (phone) css += "@media (max-width:699px){" + phone + "}";
+    var tag = document.getElementById("type-look");
+    if (!tag) { tag = document.createElement("style"); tag.id = "type-look"; document.head.appendChild(tag); }
+    tag.textContent = css;
+  }
+
   load("settings").then(function (s) {
+    applyType(s.type);
     document.body.classList.toggle("lowercase", s.lowercase !== false);
     if (s.fade) document.documentElement.style.setProperty("--fade", s.fade + "s");
     var t = document.querySelector(".site-title"), sub = document.querySelector(".subtitle");
