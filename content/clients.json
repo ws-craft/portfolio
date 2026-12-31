@@ -1,12 +1,151 @@
 {
+  "published": [
+    {
+      "name": "British GQ",
+      "url": ""
+    },
+    {
+      "name": "Breuninger",
+      "url": ""
+    },
+    {
+      "name": "DAZED & CONFUSED",
+      "url": ""
+    },
+    {
+      "name": "Harper’s BAZAAR",
+      "url": ""
+    },
+    {
+      "name": "Hercules Universal",
+      "url": ""
+    },
+    {
+      "name": "Hien Le",
+      "url": ""
+    },
+    {
+      "name": "i-D",
+      "url": ""
+    },
+    {
+      "name": "Marc O’Polo",
+      "url": ""
+    },
+    {
+      "name": "MARFA JOURNAL",
+      "url": ""
+    },
+    {
+      "name": "MARYAM NASSIR ZADEH",
+      "url": ""
+    },
+    {
+      "name": "Massimo Dutti",
+      "url": ""
+    },
+    {
+      "name": "Mercedes Benz",
+      "url": ""
+    },
+    {
+      "name": "NET A PORTER",
+      "url": ""
+    },
+    {
+      "name": "NETFLIX",
+      "url": ""
+    },
+    {
+      "name": "NIKE",
+      "url": ""
+    },
+    {
+      "name": "LACOSTE",
+      "url": ""
+    },
+    {
+      "name": "ODDA Magazine",
+      "url": ""
+    },
+    {
+      "name": "PURPLE",
+      "url": ""
+    },
+    {
+      "name": "REVUE Magazine",
+      "url": ""
+    },
+    {
+      "name": "TOM FORD",
+      "url": ""
+    },
+    {
+      "name": "VALENTINO",
+      "url": ""
+    },
+    {
+      "name": "VOGUE",
+      "url": ""
+    },
+    {
+      "name": "WhatsApp",
+      "url": ""
+    },
+    {
+      "name": "ZARA",
+      "url": ""
+    }
+  ],
+  "artist": [],
   "clients": [
-    { "name": "client a", "kind": "campaign", "url": "https://example.com/", "image": "/images/uploads/top-1.jpg" },
-    { "name": "client b magazine", "kind": "editorial", "url": "https://example.com/", "image": "/images/uploads/top-2.jpg" },
-    { "name": "client c", "kind": "lookbook", "url": "https://example.com/", "image": "/images/uploads/top-3.jpg" },
-    { "name": "client d", "kind": "campaign", "url": "https://example.com/", "image": "/images/uploads/top-4.jpg" },
-    { "name": "client e magazine", "kind": "editorial", "url": "https://example.com/", "image": "/images/uploads/top-5.jpg" },
-    { "name": "client f", "kind": "commercial", "url": "https://example.com/", "image": "/images/uploads/extra-1.jpg" },
-    { "name": "client g", "kind": "lookbook", "url": "https://example.com/", "image": "/images/uploads/extra-2.jpg" },
-    { "name": "client h", "kind": "campaign", "url": "https://example.com/", "image": "/images/uploads/extra-3.jpg" }
+    {
+      "image": "/images/uploads/top-1.jpg",
+      "kind": "campaign",
+      "name": "client a",
+      "url": "https://example.com/"
+    },
+    {
+      "image": "/images/uploads/top-2.jpg",
+      "kind": "editorial",
+      "name": "client b magazine",
+      "url": "https://example.com/"
+    },
+    {
+      "image": "/images/uploads/top-3.jpg",
+      "kind": "lookbook",
+      "name": "client c",
+      "url": "https://example.com/"
+    },
+    {
+      "image": "/images/uploads/top-4.jpg",
+      "kind": "campaign",
+      "name": "client d",
+      "url": "https://example.com/"
+    },
+    {
+      "image": "/images/uploads/top-5.jpg",
+      "kind": "editorial",
+      "name": "client e magazine",
+      "url": "https://example.com/"
+    },
+    {
+      "image": "/images/uploads/extra-1.jpg",
+      "kind": "commercial",
+      "name": "client f",
+      "url": "https://example.com/"
+    },
+    {
+      "image": "/images/uploads/extra-2.jpg",
+      "kind": "lookbook",
+      "name": "client g",
+      "url": "https://example.com/"
+    },
+    {
+      "image": "/images/uploads/extra-3.jpg",
+      "kind": "campaign",
+      "name": "client h",
+      "url": "https://example.com/"
+    }
   ]
 }
