@@ -17,10 +17,17 @@
     var nav = document.querySelector(".menu");
     if (!nav) return;
     nav.replaceChildren();
+    var line = document.createElement("div"); line.className = "name-line";
     var home = document.createElement("a");
     home.className = "name"; home.href = "#top";
     var title = document.createElement("span"); title.className = "site-title"; title.textContent = "name surname";
-    home.appendChild(title); nav.appendChild(home);
+    home.appendChild(title); line.appendChild(home);
+    /* shown only on the contact page: instagram one space after the name, email below */
+    line.appendChild(document.createTextNode(" "));
+    var ig = document.createElement("a"); ig.className = "ig"; ig.textContent = "instagram";
+    line.appendChild(ig); nav.appendChild(line);
+    var mail = document.createElement("a"); mail.className = "mail";
+    nav.appendChild(mail);
     function group(cls, ids) {
       var ul = document.createElement("ul"); ul.className = cls;
       ids.forEach(function (id) {
@@ -46,11 +53,15 @@
     ":root{--muted:var(--fg)}" +
     ".menu{display:block}" +
     ".menu a,.menu li a,.menu .legal{color:var(--fg)}" +
-    ".menu .name{position:absolute;top:var(--pad);left:var(--pad);right:8px;margin:0}" +
+    ".menu .name-line{position:absolute;top:14px;left:var(--pad);right:8px;white-space:nowrap}" +
+    ".menu .name,.menu .name span{display:inline;margin:0}" +
+    ".menu .ig,.menu .mail{display:none}" +
+    ".page-contact .menu .ig{display:inline}" +
+    ".page-contact .menu .mail{display:block;position:absolute;left:var(--pad);white-space:nowrap;top:calc((14px + 40% - 2.9em) / 2)}" +
     ".menu ul{position:absolute;left:var(--pad);right:8px;margin:0}" +
     ".menu .g1{top:calc(40% - 2.9em)}" +
     ".menu .g2{top:58%}" +
-    ".menu .legal{position:absolute;left:var(--pad);right:8px;bottom:var(--pad);margin:0;min-height:0;display:block;font-size:inherit}" +
+    ".menu .legal{position:absolute;left:var(--pad);bottom:14px;margin:0;min-height:0;display:block;font-size:inherit;white-space:nowrap}" +
     ".page-top .main{left:0;padding:var(--pad)}" +
     ".page-top .stage img,.page-top .stage video{object-position:center center}" +
     ".clients-list{height:100%;display:flex;align-items:center;justify-content:flex-end;text-align:right}" +
@@ -269,20 +280,23 @@
     });
   }
 
+  /* contact: email and instagram show in the menu column, the page itself stays empty */
+  function contactInfo(d) {
+    var lines = d.lines || [];
+    var email = (d.email || "").trim(), insta = (d.instagram || "").trim();
+    lines.forEach(function (l) {
+      var u = (l && l.url) || "";
+      if (!email && /^mailto:/i.test(u)) email = u.replace(/^mailto:/i, "");
+      if (!insta && /instagram\.com/i.test(u)) insta = u;
+    });
+    var mail = document.querySelector(".menu .mail"), ig = document.querySelector(".menu .ig");
+    if (mail) { mail.textContent = email; if (email) mail.href = "mailto:" + email; else mail.removeAttribute("href"); }
+    if (ig) { ig.textContent = (d.instagram_label || "instagram"); link(ig, insta); ig.style.visibility = insta ? "" : "hidden"; }
+  }
   function contact() {
     return load("contact").then(function (d) {
-      var wrap = el("div", "split contact");
-      var text = el("div", "text");
-      (d.lines || []).forEach(function (l) {
-        var item = el("div", "item");
-        if (l.label) item.appendChild(el("span", "label", l.label));
-        var v = el(l.url ? "a" : "span", "", l.text || "");
-        if (l.url) { v.href = l.url; if (!/^mailto:|^tel:/.test(l.url)) { v.target = "_blank"; v.rel = "noopener"; } }
-        item.appendChild(v); text.appendChild(item);
-      });
-      wrap.appendChild(text);
-      if (d.image) { var st = stage([d.image], "photo"); st.show(0); wrap.appendChild(st.box); }
-      return wrap;
+      contactInfo(d);
+      return el("div", "contact-empty");
     });
   }
 
@@ -327,10 +341,9 @@
     menu: ".menu ul, .menu .legal",
     caption: ".vnav .info",
     clients: ".clients-list",
-    contact: ".contact .text",
+    contact: ".menu .ig, .menu .mail",
     imprint: ".legal-text"
   };
-  var FLEX = { top: "flex-start", middle: "center", bottom: "flex-end" };
   function px(v) { var n = Number(v); return n > 0 && n < 200 ? n : 0; }
   function gap(v) { if (v === "" || v == null) return null; var n = Number(v); return isFinite(n) && n > -5 && n < 50 ? n : null; }
   function applyType(t) {
@@ -338,6 +351,7 @@
     var css = "", phone = "";
     if (FONTS[t.font]) css += "body{font-family:" + FONTS[t.font] + "}";
     if (gap(t.spacing) !== null) css += "body{letter-spacing:" + gap(t.spacing) + "px}";
+    if (px(t.size)) { css += ":root{--fs:" + px(t.size) + "px}"; phone += ":root{--fs:" + Math.round(px(t.size) * 0.9 * 10) / 10 + "px}"; }
     Object.keys(PARTS).forEach(function (k) {
       var p = t[k] || {}, sel = PARTS[k], rule = "";
       if (FONTS[p.font]) rule += "font-family:" + FONTS[p.font] + ";";
@@ -350,8 +364,6 @@
     if (c.align === "center") css += ".vnav .info{text-align:center}";
     if (c.align === "right") css += ".vnav .info{text-align:right}";
     if (c.align === "left") css += ".vnav .info{text-align:left}";
-    var pos = (t.contact || {}).position;
-    if (FLEX[pos]) css += ".contact .text{display:flex;flex-direction:column;justify-content:" + FLEX[pos] + "}";
     if (phone) css += "@media (max-width:699px){" + phone + "}";
     var tag = document.getElementById("type-look");
     if (!tag) { tag = document.createElement("style"); tag.id = "type-look"; document.head.appendChild(tag); }
@@ -405,6 +417,7 @@
   }
 
   applySettings();
+  load("contact").then(contactInfo).catch(function () {});
   window.addEventListener("hashchange", route);
   route();
 })();
