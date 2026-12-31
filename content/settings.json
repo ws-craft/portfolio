@@ -19,13 +19,13 @@
     "menu3": null,
     "clients": {
       "font": "",
-      "size": 6,
+      "size": 9,
       "spacing": -2
     },
     "contact": null,
     "imprint": {
       "font": "",
-      "size": null,
+      "size": 6,
       "spacing": null,
       "align": "",
       "position": ""
