@@ -6,6 +6,61 @@
   var cache = {};
   var timers = [];
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* shown inside the editing page (/admin), next to the fields */
+  var inPreview = window.parent !== window;
+  /* pictures picked in the editing page but not saved yet */
+  var draftFiles = {};
+  function resolve(src) { return draftFiles[src] || src; }
+
+  /* ---------- menu: name (home) top left, three pages, extra, imprint at the bottom ---------- */
+  function buildMenu() {
+    var nav = document.querySelector(".menu");
+    if (!nav) return;
+    nav.replaceChildren();
+    var home = document.createElement("a");
+    home.className = "name"; home.href = "#top";
+    var title = document.createElement("span"); title.className = "site-title"; title.textContent = "name surname";
+    home.appendChild(title); nav.appendChild(home);
+    function group(cls, ids) {
+      var ul = document.createElement("ul"); ul.className = cls;
+      ids.forEach(function (id) {
+        var li = document.createElement("li"), a = document.createElement("a");
+        a.href = "#" + id; a.setAttribute("data-page", id); a.textContent = id;
+        li.appendChild(a); ul.appendChild(li);
+      });
+      nav.appendChild(ul);
+    }
+    group("g1", ["clients", "video", "contact"]);
+    group("g2", ["extra"]);
+    var legal = document.createElement("a");
+    legal.className = "legal"; legal.href = "#imprint"; legal.setAttribute("data-page", "imprint");
+    var lt = document.createElement("span"); lt.className = "legal-label"; lt.textContent = "imprint / privacy";
+    var cp = document.createElement("span"); cp.className = "copy-name"; cp.textContent = "name surname";
+    legal.appendChild(lt); legal.appendChild(document.createTextNode(" \u00a9 ")); legal.appendChild(cp);
+    nav.appendChild(legal);
+  }
+  buildMenu();
+
+  /* fixed look: all text black, menu places, top photo in the middle, clients on the right */
+  var BASE_CSS =
+    ":root{--muted:var(--fg)}" +
+    ".menu{display:block}" +
+    ".menu a,.menu li a,.menu .legal{color:var(--fg)}" +
+    ".menu .name{position:absolute;top:var(--pad);left:var(--pad);right:8px;margin:0}" +
+    ".menu ul{position:absolute;left:var(--pad);right:8px;margin:0}" +
+    ".menu .g1{top:calc(40% - 2.9em)}" +
+    ".menu .g2{top:58%}" +
+    ".menu .legal{position:absolute;left:var(--pad);right:8px;bottom:var(--pad);margin:0;min-height:0;display:block;font-size:inherit}" +
+    ".page-top .main{left:0;padding:var(--pad)}" +
+    ".page-top .stage img,.page-top .stage video{object-position:center center}" +
+    ".clients-list{height:100%;display:flex;align-items:center;justify-content:flex-end;text-align:right}" +
+    ".clients-list ul{list-style:none}" +
+    ".clients-list .sec+.sec{margin-top:1.6em}" +
+    ".clients-list .head{margin-bottom:.3em}" +
+    ".clients-list li{min-height:1.6em}";
+  var base = document.createElement("style");
+  base.id = "base-look"; base.textContent = BASE_CSS;
+  document.head.appendChild(base);
 
   function load(name) {
     if (!cache[name]) {
@@ -38,7 +93,7 @@
       m = document.createElement("video");
       m.muted = true; m.loop = true; m.playsInline = true; m.autoplay = !reduce;
       m.setAttribute("muted", ""); m.setAttribute("playsinline", "");
-      m.preload = "metadata"; m.src = src;
+      m.preload = "metadata"; m.src = resolve(src);
     } else {
       m = document.createElement("img");
       m.alt = alt || "";
@@ -50,7 +105,7 @@
           box.appendChild(note);
         }
       });
-      m.src = src;
+      m.src = resolve(src);
     }
     return m;
   }
@@ -78,14 +133,10 @@
       var wrap = el("div", "show");
       if (!imgs.length) return wrap;
       var st = stage(imgs.map(function (x) { return x.image; }), "photo");
-      var cap = el("div", "caption"), c1 = el("a", "cap"), c2 = el("span", "count");
-      cap.appendChild(c1); cap.appendChild(c2);
-      wrap.appendChild(st.box); wrap.appendChild(cap);
+      wrap.appendChild(st.box);
       var i = 0;
       function go(k) {
         i = (k + imgs.length) % imgs.length; st.show(i);
-        c1.textContent = imgs[i].caption || ""; c2.textContent = pad2(i + 1) + " / " + pad2(imgs.length);
-        link(c1, imgs[i].link);
       }
       go(0);
       if (imgs.length > 1) every(Number(settings.interval) || 4, function () { go(i + 1); });
@@ -118,8 +169,8 @@
           n = document.createElement("video");
           n.muted = true; n.loop = true; n.playsInline = true;
           n.setAttribute("muted", ""); n.setAttribute("playsinline", "");
-          n.preload = "none"; n.dataset.src = v.file;
-          if (v.poster) n.poster = v.poster;
+          n.preload = "none"; n.dataset.src = resolve(v.file);
+          if (v.poster) n.poster = resolve(v.poster);
         } else {
           n = media(v.file || v.poster || "", "");
         }
@@ -193,35 +244,27 @@
     });
   }
 
-  function clients(settings) {
+  function clients() {
     return load("clients").then(function (d) {
-      var list = d.clients || [];
-      var wrap = el("div", "split clients");
-      var text = el("ul", "text");
-      var withImg = list.filter(function (c) { return c.image; });
-      var st = stage(withImg.map(function (c) { return c.image; }), "work");
-      var links = [];
-      var cur = 0, pinned = false;
-      function show(k) {
-        cur = k; st.show(k);
-        links.forEach(function (a, j) { a.classList.toggle("on", a._img === k); });
-      }
-      list.forEach(function (c) {
-        var li = el("li");
-        var a = el(c.url ? "a" : "span", "", c.name || "");
-        if (c.url) { a.href = c.url; a.target = "_blank"; a.rel = "noopener"; }
-        a._img = c.image ? withImg.indexOf(c) : -1;
-        var pin = function () { if (a._img >= 0) { pinned = true; show(a._img); } };
-        a.addEventListener("mouseenter", pin); a.addEventListener("focus", pin);
-        li.appendChild(a);
-        if (c.kind) li.appendChild(el("span", "kind", c.kind));
-        text.appendChild(li); links.push(a);
+      var wrap = el("div", "clients-list");
+      var box = el("div", "text");
+      var secs = [["published", d.published], ["artist", d.artist]];
+      /* older content without sections: show its names under published */
+      if (!(d.published || []).length && !(d.artist || []).length && (d.clients || []).length) secs = [["published", d.clients]];
+      secs.forEach(function (sec) {
+        var list = (sec[1] || []).filter(function (c) { return c && c.name; });
+        if (!list.length) return;
+        var part = el("div", "sec");
+        part.appendChild(el("div", "head", sec[0]));
+        var ul = el("ul");
+        list.forEach(function (c) {
+          var li = el("li"), a = el("a", "", c.name);
+          link(a, c.url);
+          li.appendChild(a); ul.appendChild(li);
+        });
+        part.appendChild(ul); box.appendChild(part);
       });
-      wrap.appendChild(text); wrap.appendChild(st.box);
-      if (withImg.length) {
-        show(0);
-        every(Number(settings.interval) || 4, function () { if (!pinned) show((cur + 1) % withImg.length); });
-      }
+      wrap.appendChild(box);
       return wrap;
     });
   }
@@ -253,17 +296,19 @@
     var id = (location.hash || "#top").slice(1);
     if (pages.indexOf(id) < 0) id = "top";
     clearTimers();
+    document.body.className = document.body.className.replace(/\bpage-\S+/g, "").trim();
+    document.body.classList.add("page-" + id);
     document.querySelectorAll(".menu [data-page]").forEach(function (a) {
       if (a.getAttribute("data-page") === id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
     load("settings").then(function (s) {
       var job = id === "top" ? slideshow("top", s) : id === "extra" ? slideshow("extra", s)
-        : id === "video" ? video() : id === "clients" ? clients(s) : id === "contact" ? contact() : imprint();
+        : id === "video" ? video() : id === "clients" ? clients() : id === "contact" ? contact() : imprint();
       return job.then(function (node) {
         var page = el("div", "page"); page.appendChild(node);
         main.replaceChildren(page);
         var label = (s.menu && s.menu[id]) || id;
-        document.title = (id === "top" ? "" : label + " — ") + (s.site_title || "") + (s.subtitle ? " — " + s.subtitle : "");
+        document.title = (id === "top" ? "" : label + " — ") + (s.site_title || "");
       });
     }).catch(function () { main.replaceChildren(el("p", "muted", "this page could not be loaded.")); });
   }
@@ -280,53 +325,86 @@
   var PARTS = {
     name: ".menu .name",
     menu: ".menu ul, .menu .legal",
-    caption: ".caption, .vnav .info",
-    clients: ".clients .text",
+    caption: ".vnav .info",
+    clients: ".clients-list",
     contact: ".contact .text",
     imprint: ".legal-text"
   };
   var FLEX = { top: "flex-start", middle: "center", bottom: "flex-end" };
   function px(v) { var n = Number(v); return n > 0 && n < 200 ? n : 0; }
+  function gap(v) { if (v === "" || v == null) return null; var n = Number(v); return isFinite(n) && n > -5 && n < 50 ? n : null; }
   function applyType(t) {
     if (!t || typeof t !== "object") t = {};
-    var css = ".caption .cap{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.caption a[href]:hover,.vnav a[href]:hover{color:var(--fg)}", phone = "";
+    var css = "", phone = "";
     if (FONTS[t.font]) css += "body{font-family:" + FONTS[t.font] + "}";
+    if (gap(t.spacing) !== null) css += "body{letter-spacing:" + gap(t.spacing) + "px}";
     Object.keys(PARTS).forEach(function (k) {
       var p = t[k] || {}, sel = PARTS[k], rule = "";
       if (FONTS[p.font]) rule += "font-family:" + FONTS[p.font] + ";";
+      if (gap(p.spacing) !== null) rule += "letter-spacing:" + gap(p.spacing) + "px;";
       var size = px(p.size);
       if (size) { rule += "font-size:" + size + "px;"; phone += sel + "{font-size:" + Math.round(size * 0.9 * 10) / 10 + "px}"; }
       if (rule) css += sel + "{" + rule + "}";
     });
-    var m = t.menu || {};
-    if (m.position === "middle") css += ".menu ul{margin-top:auto;margin-bottom:auto}.menu .legal{margin-top:0}";
-    if (m.position === "bottom") css += ".menu ul{margin-top:auto}.menu .legal{margin-top:24px}";
     var c = t.caption || {};
-    if (c.align === "center") css += ".caption{justify-content:center}.vnav .info{text-align:center}";
-    if (c.align === "right") css += ".caption{flex-direction:row-reverse}.vnav .info{text-align:right}";
+    if (c.align === "center") css += ".vnav .info{text-align:center}";
+    if (c.align === "right") css += ".vnav .info{text-align:right}";
     if (c.align === "left") css += ".vnav .info{text-align:left}";
-    ["clients", "contact"].forEach(function (k) {
-      var pos = (t[k] || {}).position;
-      if (FLEX[pos]) css += "." + k + " .text{display:flex;flex-direction:column;justify-content:" + FLEX[pos] + "}";
-    });
+    var pos = (t.contact || {}).position;
+    if (FLEX[pos]) css += ".contact .text{display:flex;flex-direction:column;justify-content:" + FLEX[pos] + "}";
     if (phone) css += "@media (max-width:699px){" + phone + "}";
     var tag = document.getElementById("type-look");
     if (!tag) { tag = document.createElement("style"); tag.id = "type-look"; document.head.appendChild(tag); }
     tag.textContent = css;
   }
 
-  load("settings").then(function (s) {
-    applyType(s.type);
-    document.body.classList.toggle("lowercase", s.lowercase !== false);
-    if (s.fade) document.documentElement.style.setProperty("--fade", s.fade + "s");
-    var t = document.querySelector(".site-title"), sub = document.querySelector(".subtitle");
-    if (t && s.site_title) t.textContent = s.site_title;
-    if (sub) sub.textContent = s.subtitle || "";
-    if (s.menu) document.querySelectorAll(".menu [data-page]").forEach(function (a) {
-      var v = s.menu[a.getAttribute("data-page")]; if (v) a.textContent = v;
+  function applySettings() {
+    return load("settings").then(function (s) {
+      applyType(s.type);
+      document.body.classList.toggle("lowercase", s.lowercase !== false);
+      if (s.fade) document.documentElement.style.setProperty("--fade", s.fade + "s");
+      if (s.site_title) document.querySelectorAll(".site-title, .copy-name").forEach(function (x) { x.textContent = s.site_title; });
+      var lab = document.querySelector(".legal-label");
+      if (lab && s.menu && s.menu.imprint) lab.textContent = s.menu.imprint;
+      if (s.menu) document.querySelectorAll(".menu ul [data-page]").forEach(function (a) {
+        var v = s.menu[a.getAttribute("data-page")]; if (v) a.textContent = v;
+      });
+      if (s.description) { var m = document.querySelector('meta[name="description"]'); if (m) m.content = s.description; }
+    }).catch(function () {});
+  }
+
+  /* ---------- live preview in the editing page ---------- */
+  function applyDraft(msg) {
+    (msg.assets || []).forEach(function (a) {
+      if (!a || !a.path) return;
+      var url = a.url;
+      try { if (a.file) url = URL.createObjectURL(a.file); } catch (e) {}
+      if (url) draftFiles["/" + a.path.replace(/^\//, "")] = url;
     });
-    if (s.description) { var m = document.querySelector('meta[name="description"]'); if (m) m.content = s.description; }
-  }).catch(function () {});
+    (msg.files || []).forEach(function (f) {
+      var m = /^content\/([\w-]+)\.json$/.exec((f && f.path || "").replace(/^\//, ""));
+      if (!m || f.content == null) return;
+      try { var data = JSON.parse(f.content); cache[m[1]] = Promise.resolve(data); } catch (e) {}
+    });
+    applySettings().then(route);
+  }
+  if (inPreview && window.MessageChannel) {
+    document.body.classList.add("in-preview");
+    var pv = document.createElement("style");
+    pv.textContent = ".in-preview .page{animation:none}";
+    document.head.appendChild(pv);
+    var channel = new MessageChannel();
+    channel.port1.onmessage = function (e) {
+      var msg = e.data || {};
+      if (msg.type === "sveltia-cms:ping") channel.port1.postMessage({ type: "sveltia-cms:pong" });
+      else if (msg.type === "sveltia-cms:entry") applyDraft(msg);
+    };
+    var target = "*";
+    try { target = new URL(location.href).origin; } catch (e) {}
+    window.parent.postMessage({ type: "sveltia-cms:ready", version: 1 }, target, [channel.port2]);
+  }
+
+  applySettings();
   window.addEventListener("hashchange", route);
   route();
 })();
