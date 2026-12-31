@@ -39,11 +39,16 @@
     }
     group("g1", ["clients", "video", "contact"]);
     group("g2", ["extra"]);
+    /* © name: bottom left on every page */
+    var copy = document.createElement("div"); copy.className = "copy";
+    var cp = document.createElement("span"); cp.className = "copy-name"; cp.textContent = "name surname";
+    copy.appendChild(document.createTextNode("\u00a9 ")); copy.appendChild(cp);
+    nav.appendChild(copy);
+    /* imprint / privacy: bottom right, on the home page only */
     var legal = document.createElement("a");
     legal.className = "legal"; legal.href = "#imprint"; legal.setAttribute("data-page", "imprint");
     var lt = document.createElement("span"); lt.className = "legal-label"; lt.textContent = "imprint / privacy";
-    var cp = document.createElement("span"); cp.className = "copy-name"; cp.textContent = "name surname";
-    legal.appendChild(lt); legal.appendChild(document.createTextNode(" \u00a9 ")); legal.appendChild(cp);
+    legal.appendChild(lt);
     nav.appendChild(legal);
   }
   buildMenu();
@@ -52,16 +57,18 @@
   var BASE_CSS =
     ":root{--muted:var(--fg)}" +
     ".menu{display:block}" +
-    ".menu a,.menu li a,.menu .legal{color:var(--fg)}" +
-    ".menu .name-line{position:absolute;top:14px;left:var(--pad);right:8px;white-space:nowrap}" +
+    ".menu a,.menu li a,.menu .legal,.menu .copy{color:var(--fg)}" +
+    ".menu .name-line{position:absolute;top:14px;left:var(--ml,14px);right:8px;white-space:nowrap}" +
     ".menu .name,.menu .name span{display:inline;margin:0}" +
     ".menu .ig,.menu .mail{display:none}" +
     ".page-contact .menu .ig{display:inline}" +
-    ".page-contact .menu .mail{display:block;position:absolute;left:var(--pad);white-space:nowrap;top:calc((14px + 40% - 2.9em) / 2)}" +
-    ".menu ul{position:absolute;left:var(--pad);right:8px;margin:0}" +
+    ".page-contact .menu .mail{display:block;position:absolute;left:var(--ml,14px);white-space:nowrap;top:calc((14px + 40% - 2.9em) / 2)}" +
+    ".menu ul{position:absolute;left:var(--ml,14px);right:8px;margin:0}" +
     ".menu .g1{top:calc(40% - 2.9em)}" +
     ".menu .g2{top:58%}" +
-    ".menu .legal{position:absolute;left:var(--pad);bottom:14px;margin:0;min-height:0;display:block;font-size:inherit;white-space:nowrap}" +
+    ".menu .copy{position:absolute;left:var(--ml,14px);bottom:14px;margin:0;white-space:nowrap;text-align:left}" +
+    ".menu .legal{display:none;position:fixed;right:14px;bottom:14px;margin:0;min-height:0;font-size:inherit;white-space:nowrap}" +
+    ".page-top .menu .legal{display:block}" +
     ".page-top .main{left:0;padding:var(--pad)}" +
     ".page-top .stage img,.page-top .stage video{object-position:center center}" +
     ".page-extra .main{left:0;padding:var(--pad)}" +
@@ -72,6 +79,8 @@
     ".page-contact .main{left:0}" +
     ".fullbg{position:fixed;inset:0;z-index:0;pointer-events:none}" +
     ".fullbg img,.fullbg video{width:100%;height:100%;object-fit:cover;display:block}" +
+    ".legal-text{display:flex;flex-direction:column;max-width:none}" +
+    ".legal-inner{max-width:38em;white-space:pre-line}" +
     ".clients-list{height:100%;display:flex;align-items:center;justify-content:flex-end;text-align:right}" +
     ".clients-list ul{list-style:none}" +
     ".clients-list .sec+.sec{margin-top:1.6em}" +
@@ -310,7 +319,11 @@
   }
 
   function imprint() {
-    return load("legal").then(function (d) { return el("div", "legal-text", d.text || ""); });
+    return load("legal").then(function (d) {
+      var box = el("div", "legal-text");
+      box.appendChild(el("div", "legal-inner", d.text || ""));
+      return box;
+    });
   }
 
   /* ---------- router ---------- */
@@ -347,7 +360,7 @@
   };
   var PARTS = {
     name: ".menu .name",
-    menu: ".menu ul, .menu .legal",
+    menu: ".menu ul, .menu .legal, .menu .copy",
     clients: ".clients-list",
     contact: ".menu .ig, .menu .mail",
     imprint: ".legal-text"
@@ -357,6 +370,12 @@
   function applyType(t) {
     if (!t || typeof t !== "object") t = {};
     var css = "", phone = "";
+    /* your own font file, uploaded in the editing page */
+    var own = String(t.custom_font || "").trim();
+    if (own && !/["'()\\<>]/.test(own)) {
+      css += '@font-face{font-family:"Own Font";src:url("' + resolve(own) + '");font-display:swap}';
+      FONTS.custom = '"Own Font", ' + FONTS.avant;
+    } else delete FONTS.custom;
     if (FONTS[t.font]) css += "body{font-family:" + FONTS[t.font] + "}";
     if (gap(t.spacing) !== null) css += "body{letter-spacing:" + gap(t.spacing) + "px}";
     if (px(t.size)) { css += ":root{--fs:" + px(t.size) + "px}"; phone += ":root{--fs:" + Math.round(px(t.size) * 0.9 * 10) / 10 + "px}"; }
@@ -368,6 +387,14 @@
       if (size) { rule += "font-size:" + size + "px;"; phone += sel + "{font-size:" + Math.round(size * 0.9 * 10) / 10 + "px}"; }
       if (rule) css += sel + "{" + rule + "}";
     });
+    /* imprint text: left / centre / right, top / middle / bottom */
+    var im = t.imprint || {};
+    var H = { left: ["left", "0 auto 0 0"], center: ["center", "0 auto"], right: ["right", "0 0 0 auto"] };
+    if (H[im.align]) css += ".legal-inner{text-align:" + H[im.align][0] + ";margin-left:" + (im.align === "left" ? "0" : "auto") + ";margin-right:" + (im.align === "right" ? "0" : "auto") + "}";
+    if (im.position === "middle") css += ".legal-inner{margin-top:auto;margin-bottom:auto}";
+    if (im.position === "bottom") css += ".legal-inner{margin-top:auto}";
+    var ml = Number(t.menu_left);
+    if (isFinite(ml) && ml >= 0 && ml <= 200 && t.menu_left !== "" && t.menu_left != null) css += ":root{--ml:" + ml + "px}";
     if (phone) css += "@media (max-width:699px){" + phone + "}";
     var tag = document.getElementById("type-look");
     if (!tag) { tag = document.createElement("style"); tag.id = "type-look"; document.head.appendChild(tag); }
