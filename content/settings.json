@@ -1,12 +1,12 @@
 {
   "site_title": "wataru suzuki",
-  "subtitle": "hair artist",
   "description": "hair artist working worldwide",
   "lowercase": true,
   "interval": 4,
   "fade": 1.4,
   "type": {
     "font": "avant",
+    "spacing": -0.4,
     "name": null,
     "menu": null,
     "caption": null,
@@ -15,11 +15,12 @@
     "imprint": null
   },
   "menu": {
-    "top": "wataru suzuki hair",
     "video": "motion",
     "clients": "with",
     "contact": "contact",
     "extra": "asobi",
-    "imprint": "imprint / privacy"
-  }
+    "imprint": "imprint / privacy",
+    "top": "wataru suzuki hair"
+  },
+  "subtitle": "hair artist"
 }
