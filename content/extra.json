@@ -1,8 +1,7 @@
 {
   "images": [
-    { "image": "/images/uploads/extra-1.jpg", "caption": "personal — study 01" },
-    { "image": "/images/uploads/extra-2.jpg", "caption": "personal — study 02" },
-    { "image": "/images/uploads/extra-3.jpg", "caption": "test shoot — berlin" },
-    { "image": "/images/uploads/extra-4.jpg", "caption": "personal — study 03" }
+    {
+      "image": "/images/uploads/IMG_8624.jpeg"
+    }
   ]
 }
