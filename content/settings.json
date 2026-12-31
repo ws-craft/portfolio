@@ -21,9 +21,9 @@
     "menu": null,
     "menu3": null,
     "clients": {
-      "line": null,
+      "line": 0.6,
       "font": "",
-      "size": 9,
+      "size": 11,
       "spacing": 0
     },
     "contact": null,
