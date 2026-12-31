@@ -89,7 +89,12 @@
     ".clients-list ul{list-style:none}" +
     ".clients-list .sec+.sec{margin-top:1.6em}" +
     ".clients-list .head{margin-bottom:.3em}" +
-    ".clients-list li{min-height:1.6em}";
+    ".clients-list li{min-height:1.6em}" +
+    "a[x-apple-data-detectors],.legal-text a{color:inherit !important;text-decoration:none !important;font:inherit !important}" +
+    "a,a:hover,a:focus{text-decoration:none}";
+  var fd = document.createElement("meta");
+  fd.name = "format-detection"; fd.content = "telephone=no, date=no, email=no, address=no";
+  document.head.appendChild(fd);
   var base = document.createElement("style");
   base.id = "base-look"; base.textContent = BASE_CSS;
   document.head.appendChild(base);
@@ -159,9 +164,15 @@
   }
 
   /* ---------- pages ---------- */
+  function shuffle(list) {
+    var a = list.slice();
+    for (var k = a.length - 1; k > 0; k--) { var r = Math.floor(Math.random() * (k + 1)); var tmp = a[k]; a[k] = a[r]; a[r] = tmp; }
+    return a;
+  }
   function slideshow(name, settings) {
     return load(name).then(function (d) {
       var imgs = (d.images || []).filter(function (x) { return x && x.image; });
+      if (settings.random) imgs = shuffle(imgs);
       var wrap = el("div", "show");
       if (!imgs.length) return wrap;
       var st = stage(imgs.map(function (x) { return x.image; }), "photo");
@@ -353,8 +364,9 @@
       if (a.getAttribute("data-page") === id) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
     load("settings").then(function (s) {
-      var xs = { interval: Number(s.extra_interval) || s.interval };
-      var job = id === "top" ? slideshow("top", s) : id === "extra" ? slideshow("extra", xs)
+      var ts = { interval: s.interval, random: s.top_random === true };
+      var xs = { interval: Number(s.extra_interval) || s.interval, random: s.extra_random === true };
+      var job = id === "top" ? slideshow("top", ts) : id === "extra" ? slideshow("extra", xs)
         : id === "video" ? video() : id === "clients" ? clients() : id === "contact" ? contact() : imprint();
       return job.then(function (node) {
         var page = el("div", "page"); page.appendChild(node);
@@ -404,6 +416,13 @@
       if (size) { rule += "font-size:" + size + "px;"; phone += sel + "{font-size:" + Math.round(size * 0.9 * 10) / 10 + "px}"; }
       if (rule) css += sel + "{" + rule + "}";
     });
+    /* space between lines (times the letter height) */
+    var cl = Number((t.clients || {}).line), il = Number((t.imprint || {}).line);
+    if (cl > 0.5 && cl < 5) css += ".clients-list li{min-height:0;line-height:" + cl + "}.clients-list .head{line-height:" + cl + "}";
+    if (il > 0.5 && il < 5) css += ".legal-inner{line-height:" + il + "}";
+    /* one colour for all text */
+    var col = String(t.color || "").trim();
+    if (/^#[0-9a-f]{3,8}$/i.test(col)) css += ":root{--fg:" + col + "}body,.menu a,.menu .copy,.menu .legal{color:" + col + "}";
     /* clients / video / contact: 0.2px tighter than the menu, unless set */
     if (gap((t.menu3 || {}).spacing) === null) {
       var ms = gap((t.menu || {}).spacing); if (ms === null) ms = gap(t.spacing);
