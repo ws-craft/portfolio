@@ -1,16 +1,25 @@
 {
-  "site_title": "name surname",
+  "site_title": "wataru suzuki",
   "subtitle": "hair artist",
-  "description": "hair artist for campaigns, editorials and lookbooks. based in berlin, working worldwide.",
+  "description": "hair artist working worldwide",
   "lowercase": true,
   "interval": 4,
   "fade": 1.4,
+  "type": {
+    "font": "avant",
+    "name": null,
+    "menu": null,
+    "caption": null,
+    "clients": null,
+    "contact": null,
+    "imprint": null
+  },
   "menu": {
-    "top": "top",
-    "video": "video",
-    "clients": "clients",
+    "top": "wataru suzuki hair",
+    "video": "motion",
+    "clients": "with",
     "contact": "contact",
-    "extra": "extra",
+    "extra": "asobi",
     "imprint": "imprint / privacy"
   }
 }
