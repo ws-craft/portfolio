@@ -1,5 +1,4 @@
 # iPad / iPhone から編集する画面（Sveltia CMS）の設定
-# 下の repo の 2 か所を、GitHub のユーザー名とリポジトリ名に書き換えます
 backend:
   name: github
   repo: ws-craft/portfolio
@@ -10,25 +9,6 @@ backend:
 site_url: https://example.com
 media_folder: images/uploads
 public_folder: /images/uploads
-
-media_libraries:
-  # 動画（大きなファイル）の置き場所。4か所を Cloudflare の画面で控えた値に書き換えます
-  cloudflare_r2:
-    label: video storage (R2)
-    account_id: YOUR-CLOUDFLARE-ACCOUNT-ID
-    bucket: portfolio-videos
-    access_key_id: YOUR-R2-ACCESS-KEY-ID
-    public_url: https://media.example.com
-    prefix: videos/
-  default:
-    config:
-      max_file_size: 30000000
-      transformations:
-        raster_image:
-          format: webp
-          quality: 85
-          width: 2400
-          height: 2400
 
 collections:
   - name: pages
@@ -54,12 +34,7 @@ collections:
             widget: list
             fields:
               - { name: title, label: タイトル, widget: string }
-              - name: file
-                label: 動画ファイル（本編の mp4。Cloudflare R2 に入ります）
-                widget: file
-                media_libraries:
-                  cloudflare_r2:
-                    default: true
+              - { name: file, label: 動画ファイル（本編の mp4）, widget: file, required: false }
               - { name: poster, label: 読み込み中に出す写真（なくても可）, widget: image, required: false }
               - { name: url, label: 動画ファイルがない時だけ使う YouTube / Vimeo のリンク, widget: string, required: false }
           - { name: consent_text, label: YouTube / Vimeo を使う時の説明, widget: text, required: false }
