@@ -20,7 +20,7 @@
     "clients": {
       "font": "",
       "size": 9,
-      "spacing": -2
+      "spacing": 0
     },
     "contact": null,
     "imprint": {
