@@ -36,8 +36,7 @@ collections:
             label: 動画（上から順に表示）
             widget: list
             fields:
-              - { name: title, label: タイトル, widget: string }
-              - { name: link, label: タイトルに付けるリンク（なくても可）, widget: string, required: false }
+              - { name: title, label: 自分用の名前（サイトには出ません）, widget: string }
               - { name: file, label: 動画ファイル（本編の mp4）, widget: file, required: false }
               - { name: poster, label: 読み込み中に出す写真（なくても可）, widget: image, required: false }
               - { name: url, label: 動画ファイルがない時だけ使う YouTube / Vimeo のリンク, widget: string, required: false }
@@ -68,14 +67,10 @@ collections:
         file: content/contact.json
         preview_path: "/#contact"
         fields:
-          - { name: image, label: 写真, widget: image, required: false }
-          - name: lines
-            label: 行
-            widget: list
-            fields:
-              - { name: label, label: 見出し（例 email）, widget: string, required: false }
-              - { name: text, label: 表示する文字, widget: string }
-              - { name: url, label: "リンク（例 mailto:hello@example.com）", widget: string, required: false }
+          - { name: email, label: メールアドレス（名前と clients の間に出ます）, widget: string, required: false }
+          - { name: instagram, label: instagram のリンク（例 https://www.instagram.com/あなたの名前/）, widget: string, required: false }
+          - { name: instagram_label, label: 名前の横に出す文字, widget: string, required: false, default: instagram }
+          - { name: motion, label: 画面全体に出す動き（mp4・gif・webp。なくても可）, widget: file, required: false }
 
       - name: extra
         label: extra（エクストラの写真）
@@ -101,16 +96,19 @@ collections:
         preview_path: "/#top"
         fields:
           - { name: site_title, label: 名前, widget: string }
+          - { name: copyright, label: 左下の © の後の文字（空なら名前と同じ）, widget: string, required: false }
           - { name: description, label: 検索結果に出る説明, widget: string }
           - { name: lowercase, label: 文字を全て小文字にする, widget: boolean, default: true }
           - { name: interval, label: 写真が切り替わる間隔（秒）, widget: number, value_type: float, min: 2, max: 10 }
           - { name: fade, label: フェードの長さ（秒）, widget: number, value_type: float, min: 0.3, max: 3 }
+          - { name: extra_size, label: extra の写真の幅（画面の横幅の %。空なら 50）, widget: number, value_type: float, min: 10, max: 100, required: false }
           - name: type
             label: 文字の見た目（フォント・大きさ・位置）
             widget: object
             required: false
             fields:
               - { name: font, label: サイト全体のフォント, widget: select, required: false, options: [{ label: avant garde 風（今の文字）, value: avant }, { label: helvetica, value: helvetica }, { label: futura, value: futura }, { label: times, value: times }, { label: georgia, value: georgia }, { label: courier, value: courier }] }
+              - { name: size, label: サイト全体の文字の大きさ（px。今は 12）, widget: number, value_type: float, min: 6, max: 60, required: false }
               - { name: spacing, label: サイト全体の文字の間隔（px。例 0.5）, widget: number, value_type: float, min: -2, max: 20, required: false }
               - name: name
                 label: 名前（左上）
@@ -128,15 +126,6 @@ collections:
                   - { name: font, label: フォント（空なら全体と同じ）, widget: select, required: false, options: [{ label: avant garde 風（今の文字）, value: avant }, { label: helvetica, value: helvetica }, { label: futura, value: futura }, { label: times, value: times }, { label: georgia, value: georgia }, { label: courier, value: courier }] }
                   - { name: size, label: 大きさ（px。空なら今のまま）, widget: number, value_type: float, min: 6, max: 60, required: false }
                   - { name: spacing, label: 文字の間隔（px。空なら全体と同じ）, widget: number, value_type: float, min: -2, max: 20, required: false }
-              - name: caption
-                label: 動画のタイトル
-                widget: object
-                required: false
-                fields:
-                  - { name: font, label: フォント（空なら全体と同じ）, widget: select, required: false, options: [{ label: avant garde 風（今の文字）, value: avant }, { label: helvetica, value: helvetica }, { label: futura, value: futura }, { label: times, value: times }, { label: georgia, value: georgia }, { label: courier, value: courier }] }
-                  - { name: size, label: 大きさ（px。空なら今のまま）, widget: number, value_type: float, min: 6, max: 60, required: false }
-                  - { name: spacing, label: 文字の間隔（px。空なら全体と同じ）, widget: number, value_type: float, min: -2, max: 20, required: false }
-                  - { name: align, label: 横の位置, widget: select, required: false, options: [{ label: 左, value: left }, { label: 真ん中, value: center }, { label: 右, value: right }] }
               - name: clients
                 label: clients の文字
                 widget: object
@@ -146,14 +135,13 @@ collections:
                   - { name: size, label: 大きさ（px。空なら今のまま）, widget: number, value_type: float, min: 6, max: 60, required: false }
                   - { name: spacing, label: 文字の間隔（px。空なら全体と同じ）, widget: number, value_type: float, min: -2, max: 20, required: false }
               - name: contact
-                label: contact の文字
+                label: contact の文字（instagram とメール）
                 widget: object
                 required: false
                 fields:
                   - { name: font, label: フォント（空なら全体と同じ）, widget: select, required: false, options: [{ label: avant garde 風（今の文字）, value: avant }, { label: helvetica, value: helvetica }, { label: futura, value: futura }, { label: times, value: times }, { label: georgia, value: georgia }, { label: courier, value: courier }] }
                   - { name: size, label: 大きさ（px。空なら今のまま）, widget: number, value_type: float, min: 6, max: 60, required: false }
                   - { name: spacing, label: 文字の間隔（px。空なら全体と同じ）, widget: number, value_type: float, min: -2, max: 20, required: false }
-                  - { name: position, label: 縦の位置, widget: select, required: false, options: [{ label: 上, value: top }, { label: 真ん中, value: middle }, { label: 下, value: bottom }] }
               - name: imprint
                 label: imprint / privacy の本文
                 widget: object
