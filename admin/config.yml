@@ -2,7 +2,7 @@
 # 下の repo の 2 か所を、GitHub のユーザー名とリポジトリ名に書き換えます
 backend:
   name: github
-  repo: YOUR-GITHUB-NAME/ws-craft
+  repo: YOUR-GITHUB-NAME/ws-craft/portfolio
   branch: main
   commit_messages:
     update: "update {{collection}} “{{slug}}”"
