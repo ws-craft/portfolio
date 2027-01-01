@@ -12,6 +12,16 @@ editor:
 media_folder: images/uploads
 public_folder: /images/uploads
 
+# 写真は入れる時に自動で小さく（長い辺 2560px、webp）して、保存を軽くする。25MB より大きいファイルは受け付けない
+media_libraries:
+  default:
+    config:
+      max_file_size: 26214400
+      transformations:
+        jpeg: { format: webp, quality: 85, width: 2560, height: 2560 }
+        png: { format: webp, quality: 85, width: 2560, height: 2560 }
+        heic: { format: webp, quality: 85, width: 2560, height: 2560 }
+
 collections:
   - name: pages
     label: ページ
