@@ -72,7 +72,6 @@ collections:
               - { name: name, label: 名前, widget: string }
               - { name: url, label: リンク先（なくても可）, widget: string, required: false }
           - { name: media, label: 画面の真ん中に出す写真・動き・動画（jpg・png・gif・webp・mp4・mov。なくても可）, widget: file, required: false }
-          - { name: media_size, label: 真ん中に出すものの幅（画面の横幅の %。空なら 40）, widget: number, value_type: float, min: 10, max: 100, required: false }
 
       - name: contact
         label: contact（連絡先）
@@ -117,7 +116,51 @@ collections:
           - { name: extra_interval, label: extra の写真が切り替わる間隔（秒。空なら top と同じ）, widget: number, value_type: float, min: 1, max: 30, required: false }
           - { name: extra_fade, label: extra のフェードの長さ（秒。空なら top と同じ）, widget: number, value_type: float, min: 0.1, max: 10, required: false }
           - { name: extra_random, label: extra の写真をランダムな順番で出す（オフなら上から順番）, widget: boolean, default: false, required: false }
-          - { name: extra_size, label: extra の写真の幅（画面の横幅の %。空なら 50）, widget: number, value_type: float, min: 10, max: 100, required: false }
+          - name: layout
+            label: 写真・動画の位置と大きさ（ページごと）
+            widget: object
+            required: false
+            fields:
+              - name: top
+                label: top の写真
+                widget: object
+                required: false
+                fields:
+                  - { name: size, label: 大きさ（使える場所に対する %。空なら 100）, widget: number, value_type: float, min: 5, max: 100, required: false }
+                  - { name: h, label: 横の位置（空なら真ん中）, widget: select, required: false, options: [{ label: 左, value: left }, { label: 真ん中, value: center }, { label: 右, value: right }] }
+                  - { name: v, label: 縦の位置（空なら真ん中）, widget: select, required: false, options: [{ label: 上, value: top }, { label: 真ん中, value: middle }, { label: 下, value: bottom }] }
+                  - { name: x, label: 横にずらす（px。右へは＋、左へは − の数字）, widget: number, value_type: float, min: -2000, max: 2000, required: false }
+                  - { name: y, label: 縦にずらす（px。下へは＋、上へは − の数字）, widget: number, value_type: float, min: -2000, max: 2000, required: false }
+              - name: extra
+                label: extra の写真
+                widget: object
+                required: false
+                fields:
+                  - { name: size, label: 大きさ（画面の横幅に対する %。空なら 50）, widget: number, value_type: float, min: 5, max: 100, required: false }
+                  - { name: h, label: 横の位置（空なら真ん中）, widget: select, required: false, options: [{ label: 左, value: left }, { label: 真ん中, value: center }, { label: 右, value: right }] }
+                  - { name: v, label: 縦の位置（空なら真ん中）, widget: select, required: false, options: [{ label: 上, value: top }, { label: 真ん中, value: middle }, { label: 下, value: bottom }] }
+                  - { name: x, label: 横にずらす（px。右へは＋、左へは − の数字）, widget: number, value_type: float, min: -2000, max: 2000, required: false }
+                  - { name: y, label: 縦にずらす（px。下へは＋、上へは − の数字）, widget: number, value_type: float, min: -2000, max: 2000, required: false }
+              - name: clients
+                label: clients の真ん中の写真・動画
+                widget: object
+                required: false
+                fields:
+                  - { name: size, label: 大きさ（画面の横幅に対する %。空なら 40）, widget: number, value_type: float, min: 5, max: 100, required: false }
+                  - { name: h, label: 横の位置（空なら真ん中）, widget: select, required: false, options: [{ label: 左, value: left }, { label: 真ん中, value: center }, { label: 右, value: right }] }
+                  - { name: v, label: 縦の位置（空なら真ん中）, widget: select, required: false, options: [{ label: 上, value: top }, { label: 真ん中, value: middle }, { label: 下, value: bottom }] }
+                  - { name: x, label: 横にずらす（px。右へは＋、左へは − の数字）, widget: number, value_type: float, min: -2000, max: 2000, required: false }
+                  - { name: y, label: 縦にずらす（px。下へは＋、上へは − の数字）, widget: number, value_type: float, min: -2000, max: 2000, required: false }
+              - name: video
+                label: video の動画
+                widget: object
+                required: false
+                fields:
+                  - { name: size, label: 大きさ（今の大きさに対する %。空なら 100）, widget: number, value_type: float, min: 5, max: 100, required: false }
+                  - { name: h, label: 横の位置（空なら左）, widget: select, required: false, options: [{ label: 左, value: left }, { label: 真ん中, value: center }, { label: 右, value: right }] }
+                  - { name: v, label: 縦の位置（空なら上）, widget: select, required: false, options: [{ label: 上, value: top }, { label: 真ん中, value: middle }, { label: 下, value: bottom }] }
+                  - { name: x, label: 横にずらす（px。右へは＋、左へは − の数字）, widget: number, value_type: float, min: -2000, max: 2000, required: false }
+                  - { name: y, label: 縦にずらす（px。下へは＋、上へは − の数字）, widget: number, value_type: float, min: -2000, max: 2000, required: false }
           - name: type
             label: 文字の見た目（フォント・大きさ・位置）
             widget: object
