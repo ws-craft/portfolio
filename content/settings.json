@@ -6,8 +6,8 @@
   "interval": 4,
   "fade": 1.4,
   "top_random": true,
-  "extra_interval": null,
-  "extra_fade": null,
+  "extra_interval": 4,
+  "extra_fade": 0.1,
   "extra_random": true,
   "layout": {
     "top": {
