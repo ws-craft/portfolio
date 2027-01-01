@@ -14,8 +14,8 @@
       "size": 80,
       "h": "right",
       "v": "top",
-      "x": null,
-      "y": null
+      "x": 5,
+      "y": -5
     },
     "extra": null,
     "clients": null,
