@@ -9,7 +9,18 @@
   "extra_interval": null,
   "extra_fade": null,
   "extra_random": true,
-  "extra_size": null,
+  "layout": {
+    "top": {
+      "size": 55,
+      "h": "right",
+      "v": "top",
+      "x": null,
+      "y": null
+    },
+    "extra": null,
+    "clients": null,
+    "video": null
+  },
   "type": {
     "font": "custom",
     "color": "",
@@ -45,5 +56,6 @@
     "imprint": "imprint / privacy",
     "top": "wataru suzuki hair"
   },
+  "extra_size": null,
   "subtitle": "hair artist"
 }
