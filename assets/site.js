@@ -445,14 +445,75 @@
     tag.textContent = css;
   }
 
+  /* ---------- where each page's picture sits: left / centre / right, top / middle / bottom, nudge ---------- */
+  function applyLayout(L) {
+    if (!L || typeof L !== "object") L = {};
+    var css = "";
+    function n(v) { var k = Number(v); return isFinite(k) && Math.abs(k) <= 2000 ? k : 0; }
+    function one(p, dh, dv) {
+      p = p || {};
+      var h = { left: 1, center: 1, right: 1 }[p.h] ? p.h : (dh || "center");
+      var v = { top: 1, middle: 1, bottom: 1 }[p.v] ? p.v : (dv || "middle");
+      var z = Number(p.size); z = z >= 5 && z <= 100 ? z : 0;
+      return { h: h, v: v, x: n(p.x), y: n(p.y), size: z, set: !!(p.h || p.v || n(p.x) || n(p.y)) };
+    }
+    /* a picture placed on the screen itself (extra, clients) */
+    function fixed(sel, p) {
+      if (!p.set) return;
+      var left = p.h === "left" ? "var(--pad)" : p.h === "right" ? "auto" : "50%";
+      var right = p.h === "right" ? "var(--pad)" : "auto";
+      var top = p.v === "top" ? "var(--pad)" : p.v === "bottom" ? "auto" : "50%";
+      var bottom = p.v === "bottom" ? "var(--pad)" : "auto";
+      var tx = p.h === "center" ? "-50%" : "0px", ty = p.v === "middle" ? "-50%" : "0px";
+      css += sel + "{left:" + left + ";right:" + right + ";top:" + top + ";bottom:" + bottom +
+        ";transform:translate(calc(" + tx + " + " + p.x + "px),calc(" + ty + " + " + p.y + "px))}";
+    }
+    /* a picture that fills its area (top) */
+    function inside(sel, p) {
+      if (!p.set) return;
+      var H = { left: "0%", center: "50%", right: "100%" }, V = { top: "0%", middle: "50%", bottom: "100%" };
+      css += sel + "{object-position:calc(" + H[p.h] + " + " + p.x + "px) calc(" + V[p.v] + " + " + p.y + "px)}";
+    }
+    var J = { left: "flex-start", center: "center", right: "flex-end" }, K = { top: "flex-start", middle: "center", bottom: "flex-end" };
+    var tp = one(L.top);
+    inside(".page-top .stage img,.page-top .stage video", tp);
+    /* top: size as % of the area, placed like the picture inside it */
+    if (tp.size && tp.size < 100) {
+      css += ".page-top .show{align-items:" + J[tp.h] + ";justify-content:" + K[tp.v] + "}" +
+        ".page-top .stage{flex:none;width:" + tp.size + "%;height:" + tp.size + "%;transform:translate(" + tp.x + "px," + tp.y + "px)}" +
+        ".page-top .stage img,.page-top .stage video{object-position:" + ({ left: "0%", center: "50%", right: "100%" })[tp.h] + " " + ({ top: "0%", middle: "50%", bottom: "100%" })[tp.v] + "}";
+    }
+    var xp = one(L.extra);
+    fixed(".page-extra .stage", xp);
+    var cp = one(L.clients);
+    fixed(".center-media", cp);
+    if (cp.size) css += ".center-media{--cwn:" + cp.size / 100 + " !important}";
+    var vp = one(L.video, "left", "top");
+    if (vp.size) {
+      var f = vp.size / 100;
+      css += ".page-video .vbox{width:calc(min(100%, calc((var(--vh) - 2 * var(--pad) - 60px) * 16 / 9)) * " + f + ")}" +
+        ".page-video .vnav{max-width:calc(min(100%, calc((var(--vh) - 2 * var(--pad) - 60px) * 16 / 9)) * " + f + ")}" +
+        "@media (max-width:699px){.page-video .vbox{width:calc(100% * " + f + ")}.page-video .vnav{max-width:calc(100% * " + f + ")}}";
+    }
+    if (vp.set) {
+      css += ".page-video .page>div{height:100%;display:flex;flex-direction:column;align-items:" + J[vp.h] + ";justify-content:" + K[vp.v] +
+        ";transform:translate(" + vp.x + "px," + vp.y + "px)}.page-video .vnav{width:100%" +
+        (vp.size ? "" : ";max-width:min(100%, calc((var(--vh) - 2 * var(--pad) - 60px) * 16 / 9))") + "}";
+    }
+    var tag = document.getElementById("layout-look");
+    if (!tag) { tag = document.createElement("style"); tag.id = "layout-look"; document.head.appendChild(tag); }
+    tag.textContent = css;
+  }
+
   function applySettings() {
     return load("settings").then(function (s) {
       applyType(s.type);
+      applyLayout(s.layout);
       document.body.classList.toggle("lowercase", s.lowercase !== false);
       if (s.fade) document.documentElement.style.setProperty("--fade", s.fade + "s");
       var root = document.documentElement.style;
-      var xw = Number(s.extra_size);
-      if (xw >= 10 && xw <= 100) root.setProperty("--xwn", String(xw / 100)); else root.removeProperty("--xwn");
+      var xw = Number(((s.layout || {}).extra || {}).size || s.extra_size);
+      if (xw >= 5 && xw <= 100) root.setProperty("--xwn", String(xw / 100)); else root.removeProperty("--xwn");
       var xf = Number(s.extra_fade);
       if (xf > 0 && xf <= 10) root.setProperty("--xfade", xf + "s"); else root.removeProperty("--xfade");
       if (s.site_title) document.querySelectorAll(".site-title").forEach(function (x) { x.textContent = s.site_title; });
