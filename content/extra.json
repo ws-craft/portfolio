@@ -6,5 +6,16 @@
     {
       "image": "/images/uploads/IMG_0459.jpeg"
     }
-  ]
+  ],
+  "links": [
+    {
+      "label": "@watapics___",
+      "url": "https://instagram.com/watapics___?igshid=YmMyMTA2M2Y="
+    }
+  ],
+  "interval": null,
+  "fade": null,
+  "random": false,
+  "layout": null,
+  "name_words": []
 }
