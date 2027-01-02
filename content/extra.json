@@ -16,6 +16,12 @@
   "interval": null,
   "fade": null,
   "random": false,
-  "layout": null,
+  "layout": {
+    "size": null,
+    "h": "right",
+    "v": "",
+    "x": null,
+    "y": null
+  },
   "name_words": []
 }
