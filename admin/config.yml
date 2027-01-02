@@ -12,16 +12,6 @@ editor:
 media_folder: images/uploads
 public_folder: /images/uploads
 
-# 写真は入れる時に自動で小さく（長い辺 2560px、webp）して、保存を軽くする。25MB より大きいファイルは受け付けない
-media_libraries:
-  default:
-    config:
-      max_file_size: 26214400
-      transformations:
-        jpeg: { format: webp, quality: 85, width: 2560, height: 2560 }
-        png: { format: webp, quality: 85, width: 2560, height: 2560 }
-        heic: { format: webp, quality: 85, width: 2560, height: 2560 }
-
 collections:
   - name: pages
     label: ページ
@@ -81,6 +71,13 @@ collections:
           - { name: email, label: メールアドレス（名前と clients の間に出ます）, widget: string, required: false }
           - { name: instagram, label: instagram のリンク（例 https://www.instagram.com/あなたの名前/）, widget: string, required: false }
           - { name: instagram_label, label: 名前の横に出す文字, widget: string, required: false, default: instagram }
+          - name: links
+            label: 名前の横に足すリンク（instagram の後ろに、いくつでも）
+            widget: list
+            required: false
+            fields:
+              - { name: label, label: 出す文字, widget: string }
+              - { name: url, label: リンク先, widget: string }
           - { name: motion, label: 画面全体に出す動き（mp4・gif・webp。なくても可）, widget: file, required: false }
 
       - name: extra
@@ -107,6 +104,24 @@ collections:
         preview_path: "/#top"
         fields:
           - { name: site_title, label: 名前, widget: string }
+          - name: page_names
+            label: ページごとの左上の名前（空なら上の名前）
+            widget: object
+            required: false
+            fields:
+              - { name: top, label: top, widget: string, required: false }
+              - { name: clients, label: clients, widget: string, required: false }
+              - { name: video, label: video, widget: string, required: false }
+              - { name: contact, label: contact, widget: string, required: false }
+              - { name: extra, label: extra, widget: string, required: false }
+              - { name: imprint, label: imprint, widget: string, required: false }
+          - name: menu_links
+            label: extra の下に出すリンク（instagram など、いくつでも）
+            widget: list
+            required: false
+            fields:
+              - { name: label, label: 出す文字, widget: string }
+              - { name: url, label: リンク先, widget: string }
           - { name: copyright, label: 左下の © の後の文字（空なら名前と同じ）, widget: string, required: false }
           - { name: description, label: 検索結果に出る説明, widget: string }
           - { name: lowercase, label: 文字を全て小文字にする, widget: boolean, default: true }
@@ -149,6 +164,16 @@ collections:
                   - { name: size, label: 大きさ（画面の横幅に対する %。空なら 40）, widget: number, value_type: float, min: 5, max: 100, required: false }
                   - { name: h, label: 横の位置（空なら真ん中）, widget: select, required: false, options: [{ label: 左, value: left }, { label: 真ん中, value: center }, { label: 右, value: right }] }
                   - { name: v, label: 縦の位置（空なら真ん中）, widget: select, required: false, options: [{ label: 上, value: top }, { label: 真ん中, value: middle }, { label: 下, value: bottom }] }
+                  - { name: x, label: 横にずらす（px。右へは＋、左へは − の数字）, widget: number, value_type: float, min: -2000, max: 2000, required: false }
+                  - { name: y, label: 縦にずらす（px。下へは＋、上へは − の数字）, widget: number, value_type: float, min: -2000, max: 2000, required: false }
+              - name: contact
+                label: contact の動き
+                widget: object
+                required: false
+                fields:
+                  - { name: size, label: 大きさ（画面の横幅に対する %。空なら画面いっぱい）, widget: number, value_type: float, min: 5, max: 100, required: false }
+                  - { name: h, label: 横の位置（大きさを入れた時だけ。空なら真ん中）, widget: select, required: false, options: [{ label: 左, value: left }, { label: 真ん中, value: center }, { label: 右, value: right }] }
+                  - { name: v, label: 縦の位置（大きさを入れた時だけ。空なら真ん中）, widget: select, required: false, options: [{ label: 上, value: top }, { label: 真ん中, value: middle }, { label: 下, value: bottom }] }
                   - { name: x, label: 横にずらす（px。右へは＋、左へは − の数字）, widget: number, value_type: float, min: -2000, max: 2000, required: false }
                   - { name: y, label: 縦にずらす（px。下へは＋、上へは − の数字）, widget: number, value_type: float, min: -2000, max: 2000, required: false }
               - name: video
@@ -233,3 +258,13 @@ collections:
               - { name: contact, label: contact, widget: string }
               - { name: extra, label: extra, widget: string }
               - { name: imprint, label: imprint, widget: string }
+
+# 写真は入れる時に自動で小さく（長い辺 2560px、webp）して、保存を軽くする。25MB より大きいファイルは受け付けない
+media_libraries:
+  default:
+    config:
+      max_file_size: 26214400
+      transformations:
+        jpeg: { format: webp, quality: 85, width: 2560, height: 2560 }
+        png: { format: webp, quality: 85, width: 2560, height: 2560 }
+        heic: { format: webp, quality: 85, width: 2560, height: 2560 }
