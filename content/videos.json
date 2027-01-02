@@ -2,8 +2,8 @@
   "videos": [
     {
       "title": "client a — campaign film",
-      "file": "/images/uploads/video-1.webp",
-      "poster": "",
+      "file": "",
+      "poster": "https://i.ytimg.com/vi_webp/t5Dx9oijG0M/sddefault.webp",
       "url": ""
     }
   ],
