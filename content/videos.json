@@ -1,35 +1,13 @@
 {
-  "consent_text": "playing this film loads it from youtube. your ip address will be sent to google.",
   "videos": [
     {
       "title": "client a — campaign film",
       "file": "/images/uploads/video-1.webp",
       "poster": "",
       "url": ""
-    },
-    {
-      "title": "client b magazine — fashion film",
-      "file": "/images/uploads/video-2.webp",
-      "poster": "",
-      "url": ""
-    },
-    {
-      "title": "client c — lookbook film",
-      "file": "/images/uploads/video-3.webp",
-      "poster": "",
-      "url": ""
-    },
-    {
-      "title": "client f — commercial",
-      "file": "/images/uploads/video-4.webp",
-      "poster": "",
-      "url": ""
-    },
-    {
-      "title": "personal — motion study",
-      "file": "/images/uploads/video-5.webp",
-      "poster": "",
-      "url": ""
     }
-  ]
+  ],
+  "consent_text": "playing this film loads it from youtube. your ip address will be sent to google.",
+  "layout": null,
+  "name_words": []
 }
