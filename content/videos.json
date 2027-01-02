@@ -14,6 +14,12 @@
     }
   ],
   "consent_text": "playing this film loads it from youtube. your ip address will be sent to google.",
-  "layout": null,
+  "layout": {
+    "size": 81,
+    "h": "right",
+    "v": "",
+    "x": null,
+    "y": null
+  },
   "name_words": []
 }
