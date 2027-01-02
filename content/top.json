@@ -151,7 +151,7 @@
       "image": "/images/uploads/IMG_6869.webp"
     }
   ],
-  "interval": null,
+  "interval": 2,
   "fade": null,
   "random": true,
   "layout": null,
