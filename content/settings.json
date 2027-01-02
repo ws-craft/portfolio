@@ -1,5 +1,19 @@
 {
   "site_title": "wataru suzuki hair",
+  "page_names": {
+    "top": "",
+    "clients": "currently based in europe",
+    "video": "",
+    "contact": "",
+    "extra": "",
+    "imprint": ""
+  },
+  "menu_links": [
+    {
+      "label": "@watapics___",
+      "url": "https://instagram.com/watapics___?igshid=YmMyMTA2M2Y="
+    }
+  ],
   "copyright": "wataru suzuki hair, 2027",
   "description": "hair artist working worldwide",
   "lowercase": false,
@@ -25,6 +39,7 @@
       "y": null
     },
     "clients": null,
+    "contact": null,
     "video": null
   },
   "type": {
