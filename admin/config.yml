@@ -291,7 +291,7 @@ media_libraries:
     label: 動画の置き場所（R2）
     access_key_id: 06d8636bf925940e5cd1a37ab6e30dbd
     account_id: 3c61e34562b3f82da6780a88cd9d3214
-    bucket: portfolio-video
+    bucket: ws-craft
     public_url: https://portfolio.portfolio-hair.workers.dev/
 
     
