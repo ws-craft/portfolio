@@ -17,7 +17,13 @@
       "x": 5,
       "y": -5
     },
-    "extra": null,
+    "extra": {
+      "size": null,
+      "h": "center",
+      "v": "middle",
+      "x": null,
+      "y": null
+    },
     "clients": null,
     "video": null
   },
