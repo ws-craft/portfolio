@@ -20,12 +20,22 @@
     var line = document.createElement("div"); line.className = "name-line";
     var home = document.createElement("a");
     home.className = "name"; home.href = "#top";
+    /* the name always reloads the site from the start (not inside the editing page) */
+    if (!inPreview) {
+      home.href = location.pathname || "/";
+      home.addEventListener("click", function (e) {
+        e.preventDefault();
+        if (location.hash) location.href = location.pathname || "/"; else location.reload();
+      });
+    }
     var title = document.createElement("span"); title.className = "site-title"; title.textContent = "name surname";
     home.appendChild(title); line.appendChild(home);
     /* shown only on the contact page: instagram one space after the name, email below */
     line.appendChild(document.createTextNode(" "));
     var ig = document.createElement("a"); ig.className = "ig"; ig.textContent = "instagram";
-    line.appendChild(ig); nav.appendChild(line);
+    line.appendChild(ig);
+    var more = document.createElement("span"); more.className = "more-links";
+    line.appendChild(more); nav.appendChild(line);
     var mail = document.createElement("a"); mail.className = "mail";
     nav.appendChild(mail);
     function group(cls, ids) {
@@ -60,8 +70,9 @@
     ".menu a,.menu li a,.menu .legal,.menu .copy{color:var(--fg)}" +
     ".menu .name-line{position:absolute;top:14px;left:var(--ml,14px);right:8px;white-space:nowrap}" +
     ".menu .name,.menu .name span{display:inline;margin:0}" +
-    ".menu .ig,.menu .mail{display:none}" +
-    ".page-contact .menu .ig{display:inline}" +
+    ".menu .ig,.menu .mail,.menu .more-links{display:none}" +
+    ".page-contact .menu .ig,.page-contact .menu .more-links{display:inline}" +
+    ".page-contact .menu .ig.off{display:none}" +
     ".page-contact .menu .mail{display:block;position:absolute;left:var(--ml,14px);white-space:nowrap;top:calc((14px + 40% - 2.9em) / 2)}" +
     ".menu ul{position:absolute;left:var(--ml,14px);right:8px;margin:0}" +
     ".menu .g1{top:calc(40% - 2.9em)}" +
@@ -332,7 +343,18 @@
     });
     var mail = document.querySelector(".menu .mail"), ig = document.querySelector(".menu .ig");
     if (mail) { mail.textContent = email; if (email) mail.href = "mailto:" + email; else mail.removeAttribute("href"); }
-    if (ig) { ig.textContent = (d.instagram_label || "instagram"); link(ig, insta); ig.style.visibility = insta ? "" : "hidden"; }
+    if (ig) { ig.textContent = (d.instagram_label || "instagram"); link(ig, insta); ig.style.display = insta ? "" : "none"; ig.classList.toggle("off", !insta); }
+    /* more links after instagram, one space apart */
+    var more = document.querySelector(".menu .more-links");
+    if (more) {
+      more.replaceChildren();
+      (d.links || []).forEach(function (l) {
+        if (!l || !l.label) return;
+        more.appendChild(document.createTextNode(" "));
+        var a = document.createElement("a"); a.textContent = l.label; link(a, l.url);
+        more.appendChild(a);
+      });
+    }
   }
   function contact() {
     return load("contact").then(function (d) {
@@ -372,6 +394,10 @@
         var page = el("div", "page"); page.appendChild(node);
         main.replaceChildren(page);
         var label = (s.menu && s.menu[id]) || id;
+        /* the name top left can differ per page */
+        var pn = (s.page_names || {})[id];
+        var shown = String(pn || s.site_title || "").trim();
+        if (shown) document.querySelectorAll(".site-title").forEach(function (x) { x.textContent = shown; });
         document.title = (id === "top" ? "" : label + " — ") + (s.site_title || "");
       });
     }).catch(function () { main.replaceChildren(el("p", "muted", "this page could not be loaded.")); });
@@ -391,7 +417,7 @@
     menu: ".menu ul, .menu .legal, .menu .copy",
     menu3: ".menu .g1",
     clients: ".clients-list",
-    contact: ".menu .ig, .menu .mail",
+    contact: ".menu .ig, .menu .mail, .menu .more-links",
     imprint: ".legal-text"
   };
   function px(v) { var n = Number(v); return n > 0 && n < 200 ? n : 0; }
@@ -488,6 +514,13 @@
     var cp = one(L.clients);
     fixed(".center-media", cp);
     if (cp.size) css += ".center-media{--cwn:" + cp.size / 100 + " !important}";
+    /* contact: the motion fills the screen unless a size is set */
+    var op = one(L.contact);
+    if (op.size) {
+      css += ".fullbg{inset:auto;width:calc(100vw * " + op.size / 100 + ");height:auto;max-height:var(--vh)}" +
+        ".fullbg img,.fullbg video{height:auto;max-height:var(--vh);object-fit:contain}";
+      op.set = true; fixed(".fullbg", op);
+    }
     var vp = one(L.video, "left", "top");
     if (vp.size) {
       var f = vp.size / 100;
@@ -516,11 +549,24 @@
       if (xw >= 5 && xw <= 100) root.setProperty("--xwn", String(xw / 100)); else root.removeProperty("--xwn");
       var xf = Number(s.extra_fade);
       if (xf > 0 && xf <= 10) root.setProperty("--xfade", xf + "s"); else root.removeProperty("--xfade");
-      if (s.site_title) document.querySelectorAll(".site-title").forEach(function (x) { x.textContent = s.site_title; });
+      var here = (location.hash || "#top").slice(1);
+      var nm = String((s.page_names || {})[here] || s.site_title || "").trim();
+      if (nm) document.querySelectorAll(".site-title").forEach(function (x) { x.textContent = nm; });
       var cn = String(s.copyright || s.site_title || "").trim();
       if (cn) document.querySelectorAll(".copy-name").forEach(function (x) { x.textContent = cn; });
       var lab = document.querySelector(".legal-label");
       if (lab && s.menu && s.menu.imprint) lab.textContent = s.menu.imprint;
+      /* links under extra (e.g. instagram) */
+      var ml = document.querySelector(".menu .g2");
+      if (ml) {
+        ml.querySelectorAll(".menu-link").forEach(function (x) { x.remove(); });
+        (s.menu_links || []).forEach(function (l) {
+          if (!l || !l.label) return;
+          var li = document.createElement("li"); li.className = "menu-link";
+          var a = document.createElement("a"); a.textContent = l.label; link(a, l.url);
+          li.appendChild(a); ml.appendChild(li);
+        });
+      }
       if (s.menu) document.querySelectorAll(".menu ul [data-page]").forEach(function (a) {
         var v = s.menu[a.getAttribute("data-page")]; if (v) a.textContent = v;
       });
