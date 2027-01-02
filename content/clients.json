@@ -212,7 +212,14 @@
     }
   ],
   "media": "/images/uploads/11_02_2500_SRGB_WIDE_CROP.jpeg",
-  "media_size": null,
+  "layout": null,
+  "look": null,
+  "name_words": [
+    {
+      "label": "currently based in europe",
+      "url": ""
+    }
+  ],
   "clients": [
     {
       "image": "/images/uploads/top-1.jpg",
@@ -262,5 +269,6 @@
       "name": "client h",
       "url": "https://example.com/"
     }
-  ]
+  ],
+  "media_size": null
 }
